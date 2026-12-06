@@ -1,0 +1,1599 @@
+<!doctype html>
+<html lang="en" data-mochi-mode="preview">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Mochi Studio</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#231d33;background:#f4f1fa;line-height:1.5;--accent:#5940a6;--muted:#635b72;--line:#e5def0;--card:#fff;--good:#236353;--danger:#9d2347}
+    *{box-sizing:border-box}
+    body{margin:0}
+    button,input,select{font:inherit}
+    button,select{cursor:pointer}
+    :disabled{cursor:default;opacity:.66}
+    :focus-visible{outline:2px solid #7757d5;outline-offset:3px}
+    [hidden]{display:none!important}
+    header{border-bottom:1px solid var(--line);background:#fbf9ff}
+    .bar,.layout{width:min(1080px,calc(100% - 48px));margin-inline:auto}
+    .bar{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:760;letter-spacing:-.025em}
+    .mark{width:31px;height:31px;border-radius:10px;background:#5940a6;position:relative}
+    .mark::before,.mark::after{content:"";position:absolute;top:11px;width:4px;height:8px;border-radius:4px;background:#f0ddff}
+    .mark::before{left:9px}.mark::after{right:9px}
+    .indicator{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:20px;background:#eee8f8;color:#534169;font-size:.79rem;font-weight:650;white-space:nowrap}
+    .indicator::before{content:"";display:block;background:#8c72c0;border-radius:100%;width:7px;height:7px}
+    .indicator.online{background:#e3f2ed;color:var(--good)}.indicator.online::before{background:#398574}
+    .layout{display:grid;grid-template-columns:minmax(300px,.83fr) minmax(380px,1.17fr);gap:25px;margin-block:34px 42px;align-items:start}
+    .column{min-width:0;display:grid;gap:20px}
+    .preview{padding:25px;border-radius:23px;background:#1e192e;color:#f0e9ff;box-shadow:0 16px 34px #30234a19}
+    h1,h2,p{margin:0}
+    h1,h2{line-height:1.2;letter-spacing:-.032em}
+    h1{font-size:1.55rem}h2{font-size:1.27rem}
+    .preview-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin-bottom:19px}
+    .preview-tag{color:#d2c2f3;background:#3b2e56;border-radius:14px;padding:3px 9px;font-size:.73rem;white-space:nowrap}
+    .shell{display:grid;justify-items:center;padding:17px 10px 12px;border:1px solid #625376;border-radius:23px;background:linear-gradient(150deg,#4b3d63,#2d243e 68%);box-shadow:inset 0 1px #84749a,0 12px 21px #100d18}
+    .screen{width:min(100%,304px);aspect-ratio:1.9;border-radius:12px;background:#11101d;border:2px solid #140e20;display:block}
+    #originalGifPreview{object-fit:contain}
+    .led{display:block;width:5px;height:5px;margin-top:9px;border-radius:50%;background:#bda5f7;box-shadow:0 0 8px #b998ff}
+    .preview-footer{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:21px}
+    .preview-actions,.clip-actions,.library-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+    .preview-footer p{font-size:.79rem;color:#d2c2ee}
+    .preview-footer button{border-color:#796496;color:#f4ebff;background:#352943}
+    .preview-footer button:hover{background:#48385d}
+    .card{padding:23px 25px 25px;background:var(--card);border:1px solid var(--line);border-radius:21px;box-shadow:0 7px 20px #41276208}
+    .subtitle,.hint,.feedback,.connection{color:var(--muted);font-size:.85rem}
+    .subtitle{margin-top:6px;margin-bottom:16px}
+    .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    .field{min-width:0;display:grid;align-content:start;gap:5px}
+    .wide{grid-column:1 / -1}
+    label{font-size:.84rem;font-weight:670}
+    input,select{width:100%;min-height:41px;border:1px solid #d9d0e9;border-radius:9px;background:#fdfcff;color:inherit;padding:7px 10px}
+    input::placeholder{color:#746980}
+    .hint{margin-top:2px;font-size:.77rem}
+    .buttons{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:18px}
+    button{min-height:38px;border:1px solid #d5c8ea;border-radius:9px;padding:6px 13px;background:#f7f2fd;color:#493284;font-size:.83rem;font-weight:700;transition:background .15s ease}
+    button:hover:not(:disabled){background:#ede5f9}
+    button.primary{border-color:var(--accent);background:var(--accent);color:white}
+    button.primary:hover:not(:disabled){background:#493285}
+    .feedback{margin-top:9px;min-height:1.27em;overflow-wrap:anywhere}
+    .feedback.error{color:var(--danger)}
+    .status-grid{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:11px 0 17px;font-size:.85rem}
+    dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+    .network-scan{display:flex;align-items:end;gap:9px;margin-bottom:14px}
+    .network-scan .field{flex:1}
+    .network-scan button{min-height:41px}
+    .network-form{padding-top:14px;border-top:1px solid var(--line)}
+    .library-head{justify-content:space-between}
+    .library-forms{display:grid;gap:16px}
+    .startup-form{display:flex;align-items:end;gap:9px}
+    .startup-form .field{flex:1}
+    .startup-form button{min-height:41px}
+    .clip-list{list-style:none;padding:0;margin:16px 0 0}
+    .clip-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0}
+    .clip-sources{border-top:1px solid var(--line);margin-top:16px;padding-top:13px;font-size:.84rem}
+    .clip-sources summary{cursor:pointer;font-weight:650}
+    .clip-sources ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:6px 12px;list-style:none;margin:10px 0 0;padding:0}
+    .clip-sources a{color:#493284;overflow-wrap:anywhere;text-underline-offset:3px}
+    .clip-name{font-weight:670;overflow-wrap:anywhere}
+    .clip-actions button{min-height:34px;padding-inline:10px}
+    button.danger{color:var(--danger)}
+    @media(max-width:760px){.layout{width:min(560px,calc(100% - 30px));grid-template-columns:1fr;gap:17px;margin-top:18px}.bar{width:calc(100% - 30px);min-height:58px}.column{gap:17px}}
+    @media(max-width:430px){.card,.preview{padding:17px}.field-grid{grid-template-columns:1fr}.preview-footer{margin-top:17px}.network-scan{align-items:stretch;flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>Mochi Studio</div>
+      <span class="indicator" id="connection">Checking device</span>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="preview" aria-labelledby="previewHeading">
+      <div class="preview-head">
+        <h1 id="previewHeading">Device preview</h1><span class="preview-tag" id="previewMode">Animation</span>
+      </div>
+      <div class="shell">
+        <canvas class="screen" id="screen" width="320" height="168" aria-label="Illustration of the selected device view"></canvas>
+        <img class="screen" id="originalGifPreview" alt="" hidden>
+        <span class="led" aria-hidden="true"></span>
+      </div>
+      <div class="preview-footer">
+        <p id="previewNote">Reflects changes as you edit.</p>
+        <div class="preview-actions">
+          <button type="button" id="replay">Preview startup</button>
+          <button type="button" id="stopClipPreview" hidden>Stop clip preview</button>
+        </div>
+      </div>
+    </section>
+    <div class="column">
+      <section class="card" aria-labelledby="settingsHeading">
+        <h2 id="settingsHeading">Your Mochi</h2>
+        <p class="subtitle" id="settingsIntro">Personalize the greeting, clock, animation, and sound.</p>
+        <form id="settingsForm" aria-describedby="settingsIntro">
+          <div class="field-grid">
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" maxlength="20" pattern="[ -~]*" placeholder="Your name" autocomplete="off" title="Use up to 20 basic ASCII characters.">
+            </div>
+            <div class="field">
+              <label for="greeting">Greeting</label>
+              <input id="greeting" name="greeting" type="text" required maxlength="42" pattern="[ -~]*" value="How are you doing?" autocomplete="off" title="Use up to 42 basic ASCII characters.">
+            </div>
+            <div class="field">
+              <label for="timezone">Time zone</label>
+              <select id="timezone" name="timezone">
+                <option value="UTC">UTC</option><option value="Asia/Kolkata">India · Kolkata</option>
+                <option value="America/New_York">US · Eastern</option><option value="America/Los_Angeles">US · Pacific</option>
+                <option value="Europe/London">UK · London</option><option value="Europe/Berlin">Germany · Berlin</option>
+                <option value="Asia/Tokyo">Japan · Tokyo</option><option value="Australia/Sydney">Australia · Sydney</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="view">Display</label>
+              <select id="view" name="view">
+                <option value="cycle">Alternate animation and clock</option><option value="clock">Clock</option><option value="animation">Animation</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="animation">Animation</label>
+              <select id="animation" name="animation">
+                <option value="drift">Drift</option><option value="ripple">Ripple</option><option value="orbit">Orbit</option>
+                <option value="library">Imported animations</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pace">Animation speed</label>
+              <select id="pace" name="pace">
+                <option value="calm">Calm</option><option value="normal" selected>Normal</option><option value="fast">Fast</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sound">Startup sound</label>
+              <select id="sound" name="sound">
+                <option value="off">Off</option><option value="chime" selected>Chime</option><option value="pulse">Pulse</option>
+              </select>
+            </div>
+          </div>
+          <div class="buttons">
+            <button class="primary" type="submit" id="saveSettings">Save settings</button>
+            <button type="button" id="testSound" aria-describedby="soundHint">Test sound</button>
+          </div>
+          <p class="hint" id="soundHint" hidden>No audio output is configured on this device.</p>
+          <p class="feedback" id="settingsFeedback" role="status"></p>
+        </form>
+      </section>
+      <section class="card" aria-labelledby="libraryHeading">
+        <div class="library-head">
+          <h2 id="libraryHeading">Animation library</h2>
+          <button type="button" id="refreshLibrary">Refresh</button>
+        </div>
+        <p class="subtitle" id="libraryStorage" role="status">Checking animation storage…</p>
+        <div id="libraryControls" hidden>
+          <div class="library-forms">
+            <form id="clipUploadForm">
+              <div class="field-grid">
+                <div class="field wide" id="clipFileField">
+                  <label for="clipFile">GIFs or images</label>
+                  <input type="file" id="clipFile" accept=".gif,.png,.jpg,.jpeg,image/gif,image/png,image/jpeg" multiple required aria-describedby="clipFormat">
+                </div>
+                <div class="field" id="clipNameField" hidden>
+                  <label for="clipName">Clip name</label>
+                  <input type="text" id="clipName" maxlength="48" pattern="[ -~]+" required disabled autocomplete="off" title="Use up to 48 basic ASCII characters.">
+                </div>
+              </div>
+              <p class="hint" id="clipFormat">Select one or more GIF, PNG, or JPEG files. Batches use the file names. Converts to 128 × 64 with up to 600 frames and 384 KiB per clip.</p>
+              <p class="hint" id="originalGifNote" hidden></p>
+              <div class="buttons"><button class="primary" type="submit" id="addClip">Add to library</button></div>
+            </form>
+            <form class="startup-form" id="clipStartupForm">
+              <div class="field">
+                <label for="clipIntro">After the startup greeting</label>
+                <select id="clipIntro"><option value="">Greeting only</option></select>
+              </div>
+              <button type="submit" id="saveIntro">Save startup</button>
+            </form>
+          </div>
+          <ul class="clip-list" id="clipList" aria-label="Imported animations"></ul>
+          <p class="hint" id="clipListHint">Choose Imported animations in Your Mochi and save settings to play the library after startup.</p>
+        </div>
+        <p class="feedback" id="libraryFeedback" role="status"></p>
+        <details class="clip-sources" id="clipSources" hidden>
+          <summary>View the 18 source GIFs on GitHub</summary>
+          <ul id="clipSourceList"></ul>
+        </details>
+      </section>
+      <section class="card" aria-labelledby="wifiHeading">
+        <h2 id="wifiHeading">Wi-Fi setup</h2>
+        <p class="subtitle" id="networkIntro">Choose a 2.4 GHz network to sync the clock.</p>
+        <dl class="status-grid" id="statusGrid" hidden>
+          <dt>Wi-Fi</dt><dd id="wifiState"></dd>
+          <dt>Clock</dt><dd id="clockState"></dd>
+          <dt id="deviceAddressLabel" hidden>Home Wi-Fi IP</dt><dd id="deviceAddress" hidden></dd>
+          <dt id="setupAddressLabel" hidden>Setup network</dt><dd id="setupAddress" hidden></dd>
+        </dl>
+        <div id="wifiControls">
+          <div class="network-scan">
+            <div class="field">
+              <label for="networkList">Nearby networks</label>
+              <select id="networkList" disabled>
+                <option value="">Scan to list networks</option>
+              </select>
+            </div>
+            <button type="button" id="scan">Scan</button>
+          </div>
+          <form class="network-form" id="wifiForm">
+            <div class="field-grid">
+              <div class="field">
+                <label for="ssid">Network name (SSID)</label>
+                <input id="ssid" name="ssid" type="text" maxlength="32" placeholder="Choose above or type it" required autocomplete="off" autocapitalize="none" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="password">Wi-Fi password</label>
+                <input id="password" name="password" type="password" maxlength="64" pattern="[ -~]*" autocomplete="new-password" aria-describedby="passwordHint" title="Use basic ASCII characters.">
+                <p class="hint" id="passwordHint">Leave blank for open networks.</p>
+              </div>
+            </div>
+            <div class="buttons"><button type="submit" class="primary" id="connect">Connect Wi-Fi</button></div>
+          </form>
+          <p class="feedback" id="wifiFeedback" role="status"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const mochiClipWidth = 128;
+    const mochiClipHeight = 64;
+    const mochiFrameBytes = 1024;
+    const mochiMaxFrames = 600;
+    const mochiMaxClipBytes = 384 * 1024;
+    const mochiMaxImageBytes = 10 * 1024 * 1024;
+    const mochiMaxImagePixels = 4096 * 1024;
+    const mochiMaxAnimationPixels = 100000000;
+
+    function mochiClipDelay(milliseconds) {
+      return Number.isFinite(milliseconds) && milliseconds > 0
+        ? Math.max(20, Math.min(10000, Math.round(milliseconds))) : 100;
+    }
+
+    function checkMochiImageDimensions(width, height) {
+      if (!width || !height || width > 4096 || height > 4096 || width * height > mochiMaxImagePixels) {
+        throw new Error('Resize the image to at most 4096 pixels on each side and 4 megapixels total.');
+      }
+    }
+
+    function packMochiPixels(raw) {
+      const packed = [];
+      for (let offset = 0; offset < raw.length;) {
+        let run = 1;
+        while (offset + run < raw.length && run < 128 && raw[offset] === raw[offset + run]) ++run;
+        if (run >= 3) {
+          packed.push(127 + run, raw[offset]);
+          offset += run;
+          continue;
+        }
+
+        const start = offset;
+        offset += run;
+        while (offset < raw.length && offset - start < 128) {
+          if (offset + 2 < raw.length && raw[offset] === raw[offset + 1] && raw[offset] === raw[offset + 2]) break;
+          ++offset;
+        }
+        packed.push(offset - start - 1);
+        for (let index = start; index < offset; ++index) packed.push(raw[index]);
+      }
+      return packed.length < raw.length ? Uint8Array.from(packed) : raw;
+    }
+
+    function unpackMochiPixels(data) {
+      const pixels = new Uint8Array(mochiFrameBytes);
+      let write = 0;
+      for (let read = 0; read < data.length;) {
+        const control = data[read++];
+        const count = (control & 127) + 1;
+        const repeat = control >= 128;
+        const required = repeat ? 1 : count;
+        if (read + required > data.length || write + count > pixels.length) throw new Error('Invalid compressed animation frame.');
+        if (repeat) pixels.fill(data[read], write, write + count);
+        else pixels.set(data.subarray(read, read + count), write);
+        read += required;
+        write += count;
+      }
+      if (write !== pixels.length) throw new Error('Incomplete compressed animation frame.');
+      return pixels;
+    }
+
+    function readMochiClip(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      if (bytes.length < 13 || bytes.length > mochiMaxClipBytes || bytes[0] !== 77 || bytes[1] !== 67
+          || bytes[2] !== 72 || bytes[3] !== 49 || bytes[5] !== 0) {
+        throw new Error('Choose a valid Mochi Studio .mch file.');
+      }
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      const nameLength = bytes[4];
+      const count = view.getUint16(6, true);
+      if (nameLength < 1 || nameLength > 48 || count < 1 || count > mochiMaxFrames || bytes.length < 8 + nameLength) {
+        throw new Error('Invalid Mochi Studio animation header.');
+      }
+
+      const nameBytes = bytes.subarray(8, 8 + nameLength);
+      if (nameBytes.some(byte => byte < 32 || byte > 126)) throw new Error('Invalid animation name in .mch file.');
+      const name = String.fromCharCode(...nameBytes);
+      const frames = [];
+      let offset = 8 + nameLength;
+      for (let index = 0; index < count; ++index) {
+        if (offset + 4 > bytes.length) throw new Error('The animation file ends before its final frame.');
+        const delayMs = view.getUint16(offset, true);
+        const size = view.getUint16(offset + 2, true);
+        offset += 4;
+        if (delayMs < 20 || delayMs > 10000 || size < 1 || size > mochiFrameBytes || offset + size > bytes.length) {
+          throw new Error('Invalid frame data in the .mch file.');
+        }
+        const frameData = bytes.subarray(offset, offset + size);
+        const pixels = size === mochiFrameBytes ? frameData.slice() : unpackMochiPixels(frameData);
+        frames.push({pixels, delayMs});
+        offset += size;
+      }
+      if (offset !== bytes.length) throw new Error('Unexpected data after the final animation frame.');
+      return {name, frames};
+    }
+
+    function mochiImageFormat(bytes) {
+      if (bytes[0] === 71 && bytes[1] === 73 && bytes[2] === 70 && bytes[3] === 56
+          && [55, 57].includes(bytes[4]) && bytes[5] === 97) return 'gif';
+      if ([137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => bytes[index] === byte)) return 'png';
+      if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return 'jpeg';
+      throw new Error('Choose a GIF, PNG, or JPEG file.');
+    }
+
+    function drawMochiImage(ctx, source, width, height) {
+      const scale = Math.min(mochiClipWidth / width, mochiClipHeight / height);
+      const drawWidth = Math.max(1, Math.round(width * scale));
+      const drawHeight = Math.max(1, Math.round(height * scale));
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, mochiClipWidth, mochiClipHeight);
+      ctx.drawImage(source, Math.floor((mochiClipWidth - drawWidth) / 2), Math.floor((mochiClipHeight - drawHeight) / 2), drawWidth, drawHeight);
+
+      const rgba = ctx.getImageData(0, 0, mochiClipWidth, mochiClipHeight).data;
+      const pixels = new Uint8Array(mochiFrameBytes);
+      for (let index = 0; index < mochiClipWidth * mochiClipHeight; ++index) {
+        const color = index * 4;
+        if (rgba[color] * 299 + rgba[color + 1] * 587 + rgba[color + 2] * 114 >= 128000) {
+          pixels[index >> 3] |= 1 << (index & 7);
+        }
+      }
+      return pixels;
+    }
+
+    function decodeMochiGifLzw(data, minimum, expected) {
+      if (minimum < 2 || minimum > 8) throw new Error('Invalid GIF color code size.');
+      const clear = 1 << minimum;
+      const end = clear + 1;
+      const prefix = new Uint16Array(4096);
+      const suffix = new Uint8Array(4096);
+      const stack = new Uint8Array(4097);
+      const pixels = new Uint8Array(expected);
+      let bit = 0;
+      let output = 0;
+      let codeWidth = minimum + 1;
+      let nextCode = end + 1;
+      let previous = -1;
+      let first = 0;
+
+      while (bit + codeWidth <= data.length * 8) {
+        const start = bit >> 3;
+        const code = ((data[start] | ((data[start + 1] || 0) << 8) | ((data[start + 2] || 0) << 16))
+          >> (bit & 7)) & ((1 << codeWidth) - 1);
+        bit += codeWidth;
+        if (code === clear) {
+          nextCode = end + 1;
+          codeWidth = minimum + 1;
+          previous = -1;
+          continue;
+        }
+        if (code === end) {
+          if (output !== expected) throw new Error('A GIF frame ended early.');
+          return pixels;
+        }
+        if (code > nextCode || (previous < 0 && code >= clear)) throw new Error('A GIF frame contains an invalid color code.');
+
+        let cursor = code;
+        let stackSize = 0;
+        if (cursor === nextCode) {
+          stack[stackSize++] = first;
+          cursor = previous;
+        }
+        while (cursor >= clear) {
+          stack[stackSize++] = suffix[cursor];
+          cursor = prefix[cursor];
+        }
+        first = cursor;
+        stack[stackSize++] = first;
+        if (output + stackSize > expected) throw new Error('A GIF frame exceeds its declared dimensions.');
+        while (stackSize) pixels[output++] = stack[--stackSize];
+
+        if (previous >= 0 && nextCode < 4096) {
+          prefix[nextCode] = previous;
+          suffix[nextCode++] = first;
+          if (nextCode === (1 << codeWidth) && codeWidth < 12) ++codeWidth;
+        }
+        previous = code;
+      }
+      throw new Error('A GIF frame has incomplete image data.');
+    }
+
+    // The device's ordinary HTTP setup page cannot use the HTTPS-only ImageDecoder API.
+    function decodeMochiGifFrames(bytes, onFrame) {
+      let offset = 6;
+      function read(length) {
+        if (offset + length > bytes.length) throw new Error('The GIF file is incomplete.');
+        const result = bytes.subarray(offset, offset + length);
+        offset += length;
+        return result;
+      }
+
+      function readSubBlocks(collect) {
+        const chunks = [];
+        let total = 0;
+        for (let size = read(1)[0]; size; size = read(1)[0]) {
+          const chunk = read(size);
+          if (collect) {
+            chunks.push(chunk);
+            total += size;
+          }
+        }
+        if (!collect) return null;
+        const data = new Uint8Array(total);
+        let position = 0;
+        for (const chunk of chunks) {
+          data.set(chunk, position);
+          position += chunk.length;
+        }
+        return data;
+      }
+
+      const screen = read(7);
+      const width = screen[0] + 256 * screen[1];
+      const height = screen[2] + 256 * screen[3];
+      checkMochiImageDimensions(width, height);
+      const globalTable = screen[4] & 128 ? read(3 * (2 << (screen[4] & 7))) : null;
+      const background = screen[5] * 3;
+      const pixels = new Uint8ClampedArray(width * height * 4);
+      const defaultControl = {delayMs:100, transparent:-1, disposal:0};
+      let control = defaultControl;
+      let previous = null;
+      let count = 0;
+      let totalPixels = 0;
+
+      function erase(left, top, frameWidth, frameHeight, transparent) {
+        if (transparent || !globalTable || background + 2 >= globalTable.length) {
+          for (let y = top; y < top + frameHeight; ++y) {
+            const start = (y * width + left) * 4;
+            pixels.fill(0, start, start + frameWidth * 4);
+          }
+          return;
+        }
+        for (let y = top; y < top + frameHeight; ++y) {
+          let position = (y * width + left) * 4;
+          const end = position + frameWidth * 4;
+          while (position < end) {
+            pixels[position++] = globalTable[background];
+            pixels[position++] = globalTable[background + 1];
+            pixels[position++] = globalTable[background + 2];
+            pixels[position++] = 255;
+          }
+        }
+      }
+
+      while (offset < bytes.length) {
+        const marker = read(1)[0];
+        if (marker === 0x3b) {
+          if (!count) throw new Error('The GIF has no image frames.');
+          return;
+        }
+        if (marker === 0x21) {
+          const label = read(1)[0];
+          if (label === 0xf9) {
+            if (read(1)[0] !== 4) throw new Error('Invalid GIF frame settings.');
+            const data = read(4);
+            if (read(1)[0] !== 0) throw new Error('Invalid GIF frame settings.');
+            control = {delayMs:mochiClipDelay((data[1] + 256 * data[2]) * 10), transparent:(data[0] & 1) ? data[3] : -1, disposal:(data[0] >> 2) & 7};
+          } else {
+            readSubBlocks(false);
+            if (label === 1) control = defaultControl;
+          }
+          continue;
+        }
+        if (marker !== 0x2c) throw new Error('The GIF contains an invalid image block.');
+        if (++count > mochiMaxFrames) throw new Error(`Trim the GIF to ${mochiMaxFrames} frames or fewer.`);
+        totalPixels += width * height;
+        if (totalPixels > mochiMaxAnimationPixels) throw new Error('Resize this GIF to a smaller resolution before importing it.');
+
+        const image = read(9);
+        const left = image[0] + 256 * image[1];
+        const top = image[2] + 256 * image[3];
+        const frameWidth = image[4] + 256 * image[5];
+        const frameHeight = image[6] + 256 * image[7];
+        const flags = image[8];
+        if (!frameWidth || !frameHeight || left + frameWidth > width || top + frameHeight > height) {
+          throw new Error('A GIF frame exceeds the canvas bounds.');
+        }
+        const colors = flags & 128 ? read(3 * (2 << (flags & 7))) : globalTable;
+        if (!colors) throw new Error('The GIF has no color table.');
+        const minimum = read(1)[0];
+        const indexed = decodeMochiGifLzw(readSubBlocks(true), minimum, frameWidth * frameHeight);
+
+        if (!previous) {
+          if (control.transparent < 0) erase(0, 0, width, height, false);
+        } else if (previous.disposal === 2) {
+          erase(previous.left, previous.top, previous.width, previous.height, previous.transparent >= 0);
+        } else if (previous.disposal === 3) {
+          pixels.set(previous.backup);
+        }
+        previous = {...control, left, top, width:frameWidth, height:frameHeight, backup:control.disposal === 3 ? pixels.slice() : null};
+
+        let at = 0;
+        const passes = flags & 64 ? [[0, 8], [4, 8], [2, 4], [1, 2]] : [[0, 1]];
+        for (const [start, step] of passes) {
+          for (let row = start; row < frameHeight; row += step) {
+            let position = ((top + row) * width + left) * 4;
+            for (let x = 0; x < frameWidth; ++x) {
+              const index = indexed[at++];
+              const color = index * 3;
+              if (index !== control.transparent) {
+                if (color + 2 >= colors.length) throw new Error('A GIF frame references a missing palette color.');
+                pixels[position] = colors[color];
+                pixels[position + 1] = colors[color + 1];
+                pixels[position + 2] = colors[color + 2];
+                pixels[position + 3] = 255;
+              }
+              position += 4;
+            }
+          }
+        }
+        onFrame(pixels, width, height, control.delayMs);
+        control = defaultControl;
+      }
+      throw new Error('The GIF is missing its final image marker.');
+    }
+
+    async function compileMochiClip(file, name) {
+      const label = typeof name === 'string' ? name.trim() : '';
+      if (!label || label.length > 48 || /[^ -~]/.test(label)) throw new Error('Use 1 to 48 printable basic characters for the animation name.');
+      if (!file?.size || file.size > mochiMaxImageBytes) throw new Error('Choose an image file up to 10 MB.');
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const type = mochiImageFormat(bytes);
+      const canvas = document.createElement('canvas');
+      canvas.width = mochiClipWidth;
+      canvas.height = mochiClipHeight;
+      const ctx = canvas.getContext('2d', {willReadFrequently:true});
+      if (!ctx) throw new Error('This browser could not prepare an image. Open the setup page in Chrome or Edge.');
+      const packets = [];
+      let length = 8 + label.length;
+
+      function addFrame(source, width, height, delayMs) {
+        checkMochiImageDimensions(width, height);
+        const packed = packMochiPixels(drawMochiImage(ctx, source, width, height));
+        const packet = new Uint8Array(4 + packed.length);
+        const view = new DataView(packet.buffer);
+        view.setUint16(0, mochiClipDelay(delayMs), true);
+        view.setUint16(2, packed.length, true);
+        packet.set(packed, 4);
+        length += packet.length;
+        if (length > mochiMaxClipBytes) throw new Error('The converted animation exceeds 384 KiB. Trim it or reduce its number of frames.');
+        packets.push(packet);
+      }
+
+      if (type === 'gif') {
+        const gifDimensions = new DataView(bytes.buffer);
+        if (bytes.length < 13) throw new Error('The GIF file is incomplete.');
+        const width = gifDimensions.getUint16(6, true);
+        const height = gifDimensions.getUint16(8, true);
+        checkMochiImageDimensions(width, height);
+        if (typeof ImageDecoder === 'function') {
+          const decoder = new ImageDecoder({data:bytes, type:'image/gif', preferAnimation:true});
+          try {
+            await decoder.tracks.ready;
+            await decoder.completed;
+            const count = decoder.tracks.selectedTrack?.frameCount;
+            if (!count) throw new Error('The GIF has no image frames.');
+            if (count > mochiMaxFrames) throw new Error(`Trim the GIF to ${mochiMaxFrames} frames or fewer.`);
+            if (width * height * count > mochiMaxAnimationPixels) throw new Error('Resize this GIF to a smaller resolution before importing it.');
+            for (let index = 0; index < count; ++index) {
+              const {image} = await decoder.decode({frameIndex:index, completeFramesOnly:true});
+              try { addFrame(image, image.displayWidth, image.displayHeight, image.duration / 1000); }
+              finally { image.close(); }
+            }
+          } finally {
+            decoder.close();
+          }
+        } else {
+          const original = document.createElement('canvas');
+          const originalContext = original.getContext('2d');
+          decodeMochiGifFrames(bytes, (rgba, width, height, delayMs) => {
+            if (original.width !== width || original.height !== height) {
+              original.width = width;
+              original.height = height;
+            }
+            originalContext.putImageData(new ImageData(rgba, width, height), 0, 0);
+            addFrame(original, width, height, delayMs);
+          });
+        }
+      } else {
+        if (type === 'png') {
+          if (bytes.length < 33) throw new Error('The PNG file is incomplete.');
+          const view = new DataView(bytes.buffer);
+          checkMochiImageDimensions(view.getUint32(16), view.getUint32(20));
+          for (let offset = 8; offset + 12 <= bytes.length;) {
+            const chunkType = view.getUint32(offset + 4);
+            if (chunkType === 0x6163544c) throw new Error('Export animated PNG files as GIF to keep all of their frames.');
+            if (chunkType === 0x49444154) break;
+            offset += view.getUint32(offset) + 12;
+          }
+        }
+        let image;
+        try { image = await createImageBitmap(file); }
+        catch { throw new Error('Could not read this image. Export it again as a PNG or JPEG.'); }
+        try { addFrame(image, image.width, image.height, 100); }
+        finally { image.close(); }
+      }
+
+      const header = new Uint8Array(8 + label.length);
+      header.set([77, 67, 72, 49, label.length, 0]);
+      new DataView(header.buffer).setUint16(6, packets.length, true);
+      header.set(new TextEncoder().encode(label), 8);
+      return new Blob([header, ...packets], {type:'application/octet-stream'});
+    }
+    const byId = (id) => document.getElementById(id);
+    const browserPreview = location.protocol === 'file:'
+      || document.documentElement.dataset.mochiMode === 'preview';
+    const settingsForm = byId('settingsForm');
+    const wifiForm = byId('wifiForm');
+    const defaults = {name:'',greeting:'How are you doing?',timezone:'UTC',view:'cycle',animation:'drift',pace:'normal',sound:'chime'};
+    const connectionLabels = {setup:'Setup mode',connecting:'Connecting',connected:'Connected',retrying:'Reconnecting',failed:'Connection failed'};
+    const fields = Object.keys(defaults);
+    const networkList = byId('networkList');
+    const settingsFeedback = byId('settingsFeedback');
+    const wifiFeedback = byId('wifiFeedback');
+    const connection = byId('connection');
+    const screen = byId('screen');
+    const canvas = screen.getContext('2d');
+    const originalGifPreview = byId('originalGifPreview');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const greetingDuration = 4000;
+    const animationDuration = 12000;
+    const clockDuration = 4000;
+    let liveStatus;
+    let statusGeneration = 0;
+    let statusInFlight = -1;
+    let wifiInFlight = false;
+    let scanInFlight = false;
+    let networkAttempt = false;
+    let scanGeneration = 0;
+    let audioContext;
+    let startupPreview;
+    let viewSince = 0;
+    let lastFrame = 0;
+    let lastWifiError = '';
+    let displaySettings = defaults;
+    let previewClock;
+    const maxClips = 96;
+    const maxClipBytes = 384 * 1024;
+    const libraryFeedback = byId('libraryFeedback');
+    const clipCanvas = document.createElement('canvas');
+    clipCanvas.width = 128;
+    clipCanvas.height = 64;
+    const clipContext = clipCanvas.getContext('2d');
+    const clipImage = clipContext?.createImageData(128, 64);
+    const clipCache = new Map();
+    let lastClipPixels;
+    let library = {available:false,clips:[],intro:''};
+    let libraryBusy = false;
+    let previewStore;
+    let previewRecords;
+    let clipPreview;
+    let clipPreviewRequest = 0;
+    let preloadRequest = 0;
+
+    function feedback(element, message, isError = false) {
+      if (element.textContent !== message) element.textContent = message;
+      element.classList.toggle('error', isError);
+    }
+
+    async function api(path, values, {binary = false, wait = 8000} = {}) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), wait);
+      const options = {cache:'no-store',credentials:'same-origin',signal:controller.signal};
+      if (values) {
+        options.method = 'POST';
+        options.headers = {'X-Mochi-Setup':'1'};
+        options.body = values instanceof FormData ? values : new URLSearchParams(values);
+      }
+      let response;
+      try {
+        response = await fetch(path, options);
+        if (binary && response.ok) return await response.arrayBuffer();
+      } catch {
+        throw new Error('Device unreachable. Check your Wi-Fi connection and try again.');
+      } finally {
+        clearTimeout(timeout);
+      }
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error('The device did not return a valid response.');
+      }
+      if (!response.ok || data.error) throw new Error(data.error || 'The device could not complete the request.');
+      return data;
+    }
+
+    function openAnimationDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open('mochi-studio-animations', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('library');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = request.onblocked = () => reject(new Error('Could not open animation storage.'));
+      });
+    }
+
+    function animationTransaction(database, mode, useStore) {
+      return new Promise((resolve, reject) => {
+        const transaction = database.transaction('library', mode);
+        const request = useStore(transaction.objectStore('library'));
+        transaction.oncomplete = () => resolve(request.result);
+        transaction.onabort = () => reject(new Error('Could not save the browser library. Check available storage.'));
+      });
+    }
+
+    async function openBrowserLibrary() {
+      try {
+        const database = await openAnimationDatabase();
+        return {
+          supportsOriginalGifs: true,
+          read: () => animationTransaction(database, 'readonly', (store) => store.get('current')),
+          write: (record) => animationTransaction(database, 'readwrite', (store) => store.put(record, 'current'))
+        };
+      } catch {
+        const key = 'mochi-studio-animations-v1';
+        localStorage.getItem(key);
+        return {
+          supportsOriginalGifs: false,
+          read: () => {
+            const record = JSON.parse(localStorage.getItem(key) || 'null');
+            if (!record) return null;
+            const clips = record.clips.map(({data,...info}) => ({
+              ...info,
+              blob: new Blob([Uint8Array.from(atob(data), (character) => character.charCodeAt(0))])
+            }));
+            return {intro:record.intro,clips};
+          },
+          write: async (record) => {
+            const clips = await Promise.all(record.clips.map(async ({blob,...info}) => {
+              const bytes = new Uint8Array(await blob.arrayBuffer());
+              let binary = '';
+              for (let offset = 0; offset < bytes.length; offset += 8192) {
+                binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+              }
+              return {...info,data:btoa(binary)};
+            }));
+            try {
+              localStorage.setItem(key, JSON.stringify({intro:record.intro,clips}));
+            } catch {
+              throw new Error('Could not save the browser library. Check available storage.');
+            }
+          }
+        };
+      }
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      return `${(bytes / 1024).toFixed(bytes < 10240 ? 1 : 0)} KiB`;
+    }
+
+    function updateLibraryControls() {
+      const full = library.clips.length >= maxClips;
+      const selection = byId('clipFile').files.length;
+      byId('libraryControls').hidden = !library.available;
+      byId('refreshLibrary').disabled = libraryBusy;
+      byId('clipFile').disabled = libraryBusy || full;
+      byId('clipFileField').classList.toggle('wide', selection !== 1);
+      byId('clipNameField').hidden = selection !== 1;
+      byId('clipName').disabled = libraryBusy || full || selection !== 1;
+      byId('addClip').disabled = libraryBusy || full || !selection;
+      byId('clipIntro').disabled = byId('saveIntro').disabled = libraryBusy || !library.clips.length;
+      byId('clipList').querySelectorAll('button').forEach((button) => { button.disabled = libraryBusy; });
+    }
+
+    function showLibrary() {
+      const storage = byId('libraryStorage');
+      const count = `${library.clips.length} of ${maxClips} clips`;
+      if (library.available) {
+        const label = browserPreview ? 'Browser storage' : `${formatBytes(library.freeBytes)} free of ${formatBytes(library.totalBytes)}`;
+        storage.textContent = `${label} · ${count}`;
+      } else {
+        storage.textContent = browserPreview ? 'Browser animation storage is unavailable.' : 'Animation storage is unavailable on this Mochi.';
+      }
+      if (browserPreview && library.available) {
+        const originalNote = byId('originalGifNote');
+        originalNote.textContent = previewStore.supportsOriginalGifs
+          ? 'GIFs imported here can play in their original colors or in the OLED preview.'
+          : 'Browser storage is limited to OLED previews. Enable IndexedDB to save original GIFs.';
+        originalNote.hidden = false;
+      }
+
+      const intro = byId('clipIntro');
+      intro.replaceChildren(new Option('Greeting only', ''));
+      const list = byId('clipList');
+      list.replaceChildren();
+      for (const clip of library.clips) {
+        intro.add(new Option(clip.name, clip.id));
+        const item = document.createElement('li');
+        const label = document.createElement('div');
+        const name = document.createElement('div');
+        const details = document.createElement('div');
+        name.className = 'clip-name';
+        name.textContent = clip.name;
+        details.className = 'hint';
+        const frames = clip.frameCount === 1 ? '1 frame' : `${clip.frameCount} frames`;
+        details.textContent = `${frames} · ${formatBytes(clip.size)}${clip.id === library.intro ? ' · Startup clip' : ''}`;
+        label.append(name, details);
+
+        const actions = document.createElement('div');
+        actions.className = 'clip-actions';
+        const preview = document.createElement('button');
+        preview.type = 'button';
+        preview.textContent = clip.hasOriginalGif ? 'OLED preview' : 'Preview';
+        preview.setAttribute('aria-label', `Preview ${clip.name}`);
+        preview.addEventListener('click', () => previewClip(clip.id));
+        actions.append(preview);
+        if (clip.hasOriginalGif) {
+          const original = document.createElement('button');
+          original.type = 'button';
+          original.className = 'original-gif';
+          original.textContent = 'Original GIF';
+          original.setAttribute('aria-label', `Play original GIF for ${clip.name}`);
+          original.addEventListener('click', () => playOriginalGif(clip.id));
+          actions.append(original);
+        }
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'danger';
+        remove.textContent = 'Delete';
+        remove.setAttribute('aria-label', `Delete ${clip.name}`);
+        remove.addEventListener('click', () => deleteClip(clip));
+        actions.append(remove);
+        item.append(label, actions);
+        list.append(item);
+      }
+      intro.value = library.intro || '';
+      updateLibraryControls();
+    }
+
+    async function readLibrary() {
+      if (browserPreview) {
+        previewStore ||= await openBrowserLibrary();
+        previewRecords = await previewStore.read() || {intro:'',clips:[]};
+        const clips = previewRecords.clips.map(({blob,originalGif,...info}) => ({...info,hasOriginalGif:originalGif instanceof Blob}));
+        library = {available:true,intro:previewRecords.intro,clips};
+      } else {
+        const received = await api('/api/animations');
+        const clips = received.available && Array.isArray(received.clips) ? received.clips.map((clip) => ({...clip,hasOriginalGif:false})) : [];
+        library = {...received,clips,intro:received.available ? received.intro : ''};
+      }
+      const ids = new Set(library.clips.map(({id}) => id));
+      for (const id of clipCache.keys()) if (!ids.has(id)) clipCache.delete(id);
+      if (clipPreview && !ids.has(clipPreview.id)) stopClipPreview();
+      showLibrary();
+      preloadClips();
+    }
+
+    async function libraryAction(progress, change = async () => '') {
+      if (libraryBusy) return;
+      libraryBusy = true;
+      updateLibraryControls();
+      feedback(libraryFeedback, progress);
+      try {
+        const message = await change();
+        await readLibrary();
+        feedback(libraryFeedback, message);
+      } catch (error) {
+        if (!library.available) showLibrary();
+        feedback(libraryFeedback, error.message, true);
+      } finally {
+        libraryBusy = false;
+        updateLibraryControls();
+      }
+    }
+
+    function clipId(name) {
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20);
+      const random = crypto.getRandomValues(new Uint8Array(5));
+      const suffix = Array.from(random, (byte) => byte.toString(16).padStart(2, '0')).join('');
+      return `${slug.replace(/-$/, '') || 'clip'}-${suffix}`;
+    }
+
+    function playbackClip(decoded) {
+      const duration = decoded.frames.reduce((sum, frame) => sum + frame.delayMs, 0);
+      return {...decoded,duration};
+    }
+
+    function loadClip(id) {
+      const cached = clipCache.get(id);
+      if (cached) return cached.promise;
+      const entry = {};
+      entry.promise = (async () => {
+        if (!library.clips.some((clip) => clip.id === id)) throw new Error('This clip is no longer in the library.');
+        const bytes = browserPreview
+          ? await previewRecords.clips.find((clip) => clip.id === id).blob.arrayBuffer()
+          : await api(`/api/animation?id=${encodeURIComponent(id)}`, undefined, {binary:true,wait:20000});
+        entry.clip = playbackClip(readMochiClip(bytes));
+        return entry.clip;
+      })().catch((error) => {
+        if (clipCache.get(id) === entry) clipCache.delete(id);
+        throw error;
+      });
+      clipCache.set(id, entry);
+      return entry.promise;
+    }
+
+    async function preloadClips() {
+      const request = ++preloadRequest;
+      const usingLibrary = displaySettings.animation === 'library';
+      const order = new Set([library.intro, ...(usingLibrary ? library.clips.map(({id}) => id) : [])]);
+      for (const id of order) {
+        if (request !== preloadRequest) return;
+        if (id) {
+          try { await loadClip(id); }
+          catch { /* The Preview action reports per-clip errors. */ }
+        }
+      }
+    }
+
+    async function previewClip(id) {
+      const request = ++clipPreviewRequest;
+      feedback(libraryFeedback, 'Loading clip preview…');
+      try {
+        const clip = await loadClip(id);
+        if (request !== clipPreviewRequest || !library.clips.some((item) => item.id === id)) return;
+        stopClipPreview();
+        startupPreview = undefined;
+        clipPreview = {id,clip,started:performance.now()};
+        byId('stopClipPreview').hidden = false;
+        feedback(libraryFeedback, `Previewing ${clip.name}.`);
+        byId('stopClipPreview').focus();
+      } catch (error) {
+        if (request === clipPreviewRequest) feedback(libraryFeedback, error.message, true);
+      }
+    }
+
+    function playOriginalGif(id) {
+      const entry = previewRecords?.clips.find((clip) => clip.id === id);
+      if (!(entry?.originalGif instanceof Blob)) return;
+      stopClipPreview();
+      startupPreview = undefined;
+      const url = URL.createObjectURL(entry.originalGif);
+      clipPreview = {id,url};
+      originalGifPreview.alt = `Original GIF: ${entry.name}`;
+      originalGifPreview.src = url;
+      originalGifPreview.hidden = false;
+      screen.hidden = true;
+      setPreviewMode('Original GIF', originalGifPreview.alt);
+      byId('stopClipPreview').hidden = false;
+      feedback(libraryFeedback, `Playing the original GIF for ${entry.name}.`);
+      byId('stopClipPreview').focus();
+    }
+
+    function stopClipPreview() {
+      ++clipPreviewRequest;
+      if (clipPreview?.url) {
+        originalGifPreview.hidden = true;
+        originalGifPreview.removeAttribute('src');
+        URL.revokeObjectURL(clipPreview.url);
+        screen.hidden = false;
+      }
+      clipPreview = undefined;
+      byId('stopClipPreview').hidden = true;
+      viewSince = performance.now();
+    }
+
+    originalGifPreview.addEventListener('error', () => {
+      if (!clipPreview?.url || originalGifPreview.getAttribute('src') !== clipPreview.url) return;
+      stopClipPreview();
+      feedback(libraryFeedback, 'The original GIF could not play. Try the OLED preview.', true);
+    });
+    window.addEventListener('pagehide', stopClipPreview);
+
+    function deleteClip(clip) {
+      if (!confirm(`Delete “${clip.name}”?`)) return;
+      libraryAction('Deleting clip…', async () => {
+        if (browserPreview) {
+          const clips = previewRecords.clips.filter(({id}) => id !== clip.id);
+          const intro = previewRecords.intro === clip.id ? '' : previewRecords.intro;
+          await previewStore.write({intro,clips});
+        } else {
+          await api('/api/animation/remove', {id:clip.id});
+        }
+        return `Deleted ${clip.name}.`;
+      });
+    }
+
+    byId('refreshLibrary').addEventListener('click', () => libraryAction('Refreshing library…'));
+
+    byId('stopClipPreview').addEventListener('click', () => {
+      stopClipPreview();
+      byId('replay').focus();
+      feedback(libraryFeedback, 'Clip preview stopped.');
+    });
+
+    function clipFileName(file) {
+      const stem = file.name.replace(/\.[^.]*$/, '').normalize('NFKD').replace(/[^ -~]/g, '').trim();
+      return stem.slice(0, 48).trimEnd() || 'New animation';
+    }
+
+    function updateClipSelection() {
+      const files = byId('clipFile').files;
+      byId('clipName').value = files.length === 1 ? clipFileName(files[0]) : '';
+      updateLibraryControls();
+    }
+
+    async function addLibraryClip(file, name, availableBytes) {
+      const blob = await compileMochiClip(file, name);
+      if (blob.size > maxClipBytes) throw new Error('The converted clip exceeds 384 KiB. Try a shorter GIF.');
+      if (blob.size > availableBytes) throw new Error('The clip exceeds the available device storage.');
+      const decoded = playbackClip(readMochiClip(await blob.arrayBuffer()));
+      const id = clipId(name);
+      let originalOmitted = false;
+      if (browserPreview) {
+        const entry = {id,name:decoded.name,frameCount:decoded.frames.length,size:blob.size,blob};
+        if (previewStore.supportsOriginalGifs && mochiImageFormat(new Uint8Array(await file.slice(0, 8).arrayBuffer())) === 'gif') {
+          entry.originalGif = file.slice(0, file.size, 'image/gif');
+        }
+        const updated = {...previewRecords,clips:[...previewRecords.clips,entry]};
+        try {
+          await previewStore.write(updated);
+        } catch (error) {
+          if (!entry.originalGif) throw error;
+          delete entry.originalGif;
+          await previewStore.write(updated);
+          originalOmitted = true;
+        }
+        previewRecords = updated;
+      } else {
+        const form = new FormData();
+        form.append('clip', blob, `${id}.mch`);
+        await api(`/api/animation?id=${encodeURIComponent(id)}`, form, {wait:20000});
+      }
+      clipCache.set(id, {clip:decoded,promise:Promise.resolve(decoded)});
+      return {name:decoded.name,size:blob.size,originalOmitted};
+    }
+
+    function retainSkippedClips(files) {
+      const input = byId('clipFile');
+      try {
+        const remaining = new DataTransfer();
+        files.forEach((file) => remaining.items.add(file));
+        input.files = remaining.files;
+      } catch {
+        input.value = '';
+      }
+      updateClipSelection();
+      return input.files.length > 0;
+    }
+
+    byId('clipFile').addEventListener('change', updateClipSelection);
+
+    byId('clipUploadForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const files = Array.from(byId('clipFile').files);
+      const name = byId('clipName').value.trim();
+      if (!files.length || (files.length === 1 && !name) || !library.available || library.clips.length >= maxClips) {
+        feedback(libraryFeedback, 'Choose files and check available library space.', true);
+        return;
+      }
+      libraryAction('Preparing selected animations…', async () => {
+        const destination = browserPreview ? 'the browser library' : 'Mochi';
+        const slots = maxClips - library.clips.length;
+        let availableBytes = browserPreview ? Infinity : library.freeBytes;
+        const added = [];
+        const skipped = [];
+        const errors = [];
+        let originalsOmitted = 0;
+        for (const [index, file] of files.entries()) {
+          if (added.length >= slots) {
+            skipped.push(...files.slice(index));
+            errors.push('The library is full.');
+            break;
+          }
+          const label = files.length === 1 ? name : clipFileName(file);
+          feedback(libraryFeedback, `Adding ${index + 1} of ${files.length} to ${destination}…`);
+          try {
+            const clip = await addLibraryClip(file, label, availableBytes);
+            availableBytes -= clip.size;
+            added.push(clip.name);
+            originalsOmitted += Number(clip.originalOmitted);
+          } catch (error) {
+            skipped.push(file);
+            errors.push(files.length === 1 ? error.message : `${label} (${error.message})`);
+          }
+        }
+
+        if (files.length === 1 && !added.length) throw new Error(errors[0]);
+        const addedMessage = files.length === 1 ? `Added ${added[0]} to ${destination}.` : `Added ${added.length} of ${files.length} files to ${destination}.`;
+        const prefix = originalsOmitted ? `${addedMessage} OLED previews are available. Some original GIFs could not be saved to browser storage.` : addedMessage;
+        if (!skipped.length) {
+          byId('clipFile').value = '';
+          updateClipSelection();
+          return prefix;
+        }
+
+        const shown = errors.slice(0, 2).join(' ');
+        const message = `${prefix} ${skipped.length} skipped. ${shown}`;
+        if (!added.length) throw new Error(message);
+        const retained = retainSkippedClips(skipped);
+        return `${message} ${retained ? 'Skipped files are still selected.' : 'Select only the skipped files to retry.'}`;
+      });
+    });
+
+    byId('clipStartupForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!library.available) return;
+      const id = byId('clipIntro').value;
+      libraryAction('Saving startup…', async () => {
+        if (browserPreview) await previewStore.write({...previewRecords,intro:id});
+        else await api('/api/animation/intro', {id});
+        return id ? 'Startup clip saved. Use Preview startup to watch it.' : 'Startup will show your greeting.';
+      });
+    });
+
+    function currentSettings() {
+      return Object.fromEntries(new FormData(settingsForm));
+    }
+
+    function applySettings(saved) {
+      for (const field of fields) {
+        const element = byId(field);
+        const value = saved[field];
+        element.value = typeof value === 'string' ? value : defaults[field];
+        if (element.tagName === 'SELECT' && !element.value) element.value = defaults[field];
+      }
+      displaySettings = currentSettings();
+      updateSoundButton();
+    }
+
+    function updateSoundButton() {
+      const missingAudio = !browserPreview && liveStatus?.audioReady === false;
+      byId('testSound').disabled = byId('sound').value === 'off' || missingAudio;
+      byId('soundHint').hidden = !missingAudio;
+    }
+
+    function syncWiFiButtons() {
+      const connecting = liveStatus?.network === 'connecting' || liveStatus?.network === 'retrying';
+      byId('connect').disabled = wifiInFlight || connecting;
+      byId('scan').disabled = scanInFlight || wifiInFlight || connecting;
+      networkList.disabled = networkList.options.length < 2 || connecting;
+    }
+
+    async function readStatus() {
+      const generation = statusGeneration;
+      if (statusInFlight === generation) return;
+      statusInFlight = generation;
+      try {
+        const status = await api('/api/status');
+        if (generation !== statusGeneration) return;
+        liveStatus = status;
+        connection.textContent = connectionLabels[status.network] || 'Device reachable';
+        connection.classList.toggle('online', status.network === 'connected');
+        byId('statusGrid').hidden = false;
+        byId('wifiState').textContent = status.ssid ? `${connection.textContent} · ${status.ssid}` : connection.textContent;
+        byId('clockState').textContent = status.clock === 'synced' ? `${status.clockTime} · ${status.clockDate}` : 'Waiting for internet time';
+        byId('deviceAddressLabel').hidden = byId('deviceAddress').hidden = !status.ip;
+        byId('deviceAddress').textContent = status.ip || '';
+        byId('setupAddressLabel').hidden = byId('setupAddress').hidden = !status.setupSsid;
+        byId('setupAddress').textContent = status.setupSsid ? `${status.setupSsid} · http://${status.setupIp}` : '';
+        if (networkAttempt) {
+          if (status.wifiError && status.network !== 'connecting') {
+            feedback(wifiFeedback, status.wifiError, true);
+            networkAttempt = false;
+          } else if (status.network === 'connected') {
+            feedback(wifiFeedback, `Connected to ${status.ssid}.`);
+            networkAttempt = false;
+          } else if (status.network === 'failed') {
+            feedback(wifiFeedback, 'Could not connect. Check the network name and password, then try again.', true);
+            networkAttempt = false;
+          }
+        } else if (status.wifiError && status.wifiError !== lastWifiError && status.network !== 'connecting' && !scanInFlight && !wifiInFlight) {
+          feedback(wifiFeedback, status.wifiError, true);
+        }
+        lastWifiError = status.wifiError;
+        updateSoundButton();
+      } catch {
+        if (generation !== statusGeneration) return;
+        connection.textContent = 'Device unreachable';
+        connection.classList.remove('online');
+        if (networkAttempt) feedback(wifiFeedback, 'Looking for Mochi again. Rejoin its setup network if your phone switched Wi-Fi.');
+      } finally {
+        if (statusInFlight === generation) {
+          statusInFlight = -1;
+          syncWiFiButtons();
+        }
+      }
+    }
+
+    async function getScanResults(generation, refresh) {
+      if (generation !== scanGeneration) return;
+      let nextPoll = false;
+      try {
+        const result = await api(refresh ? '/api/scan?refresh=1' : '/api/scan');
+        if (generation !== scanGeneration) return;
+        if (result.state === 'scanning') {
+          nextPoll = true;
+          setTimeout(() => getScanResults(generation, false), 1100);
+          return;
+        }
+        if (result.state === 'busy') throw new Error('Wait for the Wi-Fi connection attempt to finish, then scan again.');
+        if (result.state !== 'ready') throw new Error('Wi-Fi scan failed. Scan again or type the network name.');
+        const listed = new Set();
+        networkList.replaceChildren(new Option('Choose a network', ''));
+        const networks = [...(result.networks || [])].sort((a, b) => b.rssi - a.rssi);
+        for (const network of networks) {
+          if (typeof network.ssid !== 'string' || !network.ssid || listed.has(network.ssid)) continue;
+          listed.add(network.ssid);
+          const security = network.open ? 'open' : 'secured';
+          networkList.add(new Option(`${network.ssid} · ${security} · ${network.rssi} dBm`, network.ssid));
+        }
+        feedback(wifiFeedback, listed.size ? 'Choose a network or type its name.' : 'No networks found. Try scanning again or type the network name.');
+      } catch (error) {
+        if (generation === scanGeneration) feedback(wifiFeedback, error.message, true);
+      } finally {
+        if (generation === scanGeneration && !nextPoll) {
+          scanInFlight = false;
+          syncWiFiButtons();
+        }
+      }
+    }
+
+    networkList.addEventListener('change', () => {
+      if (!networkList.value) return;
+      byId('ssid').value = networkList.value;
+      byId('password').value = '';
+      byId('password').focus();
+    });
+
+    byId('scan').addEventListener('click', () => {
+      scanInFlight = true;
+      syncWiFiButtons();
+      feedback(wifiFeedback, 'Scanning for nearby networks…');
+      getScanResults(++scanGeneration, true);
+    });
+
+    wifiForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (browserPreview || wifiInFlight || byId('connect').disabled) return;
+      const values = Object.fromEntries(new FormData(wifiForm));
+      if (new TextEncoder().encode(values.ssid).length > 32) {
+        feedback(wifiFeedback, 'The network name must fit in 32 UTF-8 bytes.', true);
+        byId('ssid').focus();
+        return;
+      }
+      const passwordBytes = new TextEncoder().encode(values.password).length;
+      if (passwordBytes && (passwordBytes < 8 || (passwordBytes > 63 && !/^[\da-f]{64}$/i.test(values.password)))) {
+        feedback(wifiFeedback, 'Use an 8–63 byte Wi-Fi password or a 64-digit hexadecimal key.', true);
+        byId('password').focus();
+        return;
+      }
+      wifiInFlight = true;
+      scanGeneration += 1;
+      scanInFlight = false;
+      syncWiFiButtons();
+      feedback(wifiFeedback, 'Sending Wi-Fi settings…');
+      try {
+        await api('/api/wifi', values);
+        statusGeneration += 1;
+        byId('password').value = '';
+        liveStatus = {...liveStatus,network:'connecting'};
+        networkAttempt = true;
+        feedback(wifiFeedback, 'Connecting to the selected network…');
+        await readStatus();
+      } catch (error) {
+        feedback(wifiFeedback, error.message, true);
+      } finally {
+        wifiInFlight = false;
+        syncWiFiButtons();
+      }
+    });
+
+    settingsForm.addEventListener('input', () => {
+      const previousAnimation = displaySettings.animation;
+      displaySettings = currentSettings();
+      viewSince = Math.max(performance.now(), startupPreview?.endsAt || 0);
+      if (displaySettings.animation !== previousAnimation) preloadClips();
+      updateSoundButton();
+      feedback(settingsFeedback, '');
+    });
+
+    settingsForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const saveButton = byId('saveSettings');
+      if (saveButton.disabled) return;
+      saveButton.disabled = true;
+      const values = currentSettings();
+      try {
+        if (browserPreview) {
+          try {
+            localStorage.setItem('mochi-studio-settings', JSON.stringify(values));
+            feedback(settingsFeedback, 'Saved in this browser preview.');
+          } catch {
+            feedback(settingsFeedback, 'Settings are available for this preview session only.');
+          }
+        } else {
+          await api('/api/settings', values);
+          feedback(settingsFeedback, 'Saved to Mochi.');
+        }
+      } catch (error) {
+        feedback(settingsFeedback, error.message, true);
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+
+    function playBrowserSound(sound) {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) throw new Error('Audio preview is unavailable in this browser.');
+      audioContext ||= new Audio();
+      const notes = sound === 'pulse' ? [[523,0,0.08],[784,0.15,0.09]] : [[698,0,0.11],[880,0.135,0.11],[1175,0.27,0.14]];
+      return audioContext.resume().then(() => {
+        const start = audioContext.currentTime;
+        notes.forEach(([frequency, offset, duration]) => {
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          const time = start + offset;
+          oscillator.type = 'triangle';
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(0.09, time);
+          gain.gain.exponentialRampToValueAtTime(0.002, time + duration);
+          oscillator.connect(gain).connect(audioContext.destination);
+          oscillator.start(time);
+          oscillator.stop(time + duration);
+        });
+      });
+    }
+
+    byId('testSound').addEventListener('click', async () => {
+      const sound = byId('sound').value;
+      try {
+        if (browserPreview) await playBrowserSound(sound);
+        else await api('/api/sound', {sound});
+        feedback(settingsFeedback, browserPreview ? 'Playing a sample in your browser.' : 'Sound sent to Mochi.');
+      } catch (error) {
+        feedback(settingsFeedback, error.message, true);
+      }
+    });
+
+    function clockDisplay(timezone) {
+      const now = new Date();
+      const minute = Math.floor(now.getTime() / 60000);
+      if (previewClock?.minute === minute && previewClock.timezone === timezone) return previewClock;
+      const time = now.toLocaleTimeString('en-GB', {timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+      const parts = new Intl.DateTimeFormat('en-GB', {timeZone:timezone,day:'2-digit',month:'2-digit',year:'numeric'}).formatToParts(now);
+      const dateFields = Object.fromEntries(parts.map(({type,value}) => [type,value]));
+      const date = `${dateFields.year}-${dateFields.month}-${dateFields.day}`;
+      previewClock = {minute,timezone,time,date};
+      return previewClock;
+    }
+
+    function setPreviewMode(value, description) {
+      if (byId('previewMode').textContent !== value) byId('previewMode').textContent = value;
+      if (screen.getAttribute('aria-label') !== description) screen.setAttribute('aria-label', description);
+    }
+
+    function centeredText(text, size, y, color, maxWidth = 276) {
+      canvas.fillStyle = color;
+      canvas.font = `600 ${size}px ui-monospace,monospace`;
+      canvas.textAlign = 'center';
+      canvas.textBaseline = 'middle';
+      canvas.fillText(text, 160, y, maxWidth);
+    }
+
+    function dot(x, y, radius, color) {
+      canvas.fillStyle = color;
+      canvas.beginPath();
+      canvas.arc(x, y, radius, 0, Math.PI * 2);
+      canvas.fill();
+    }
+
+    function ring(x, y, radius, color) {
+      canvas.strokeStyle = color;
+      canvas.beginPath();
+      canvas.arc(x, y, radius, 0, Math.PI * 2);
+      canvas.stroke();
+    }
+
+    function renderClip(clip, elapsed, mode) {
+      if (!clipImage || !clip.duration) return false;
+      let time = elapsed % clip.duration;
+      let frame = clip.frames[0];
+      for (const candidate of clip.frames) {
+        if (time < candidate.delayMs) {
+          frame = candidate;
+          break;
+        }
+        time -= candidate.delayMs;
+      }
+      if (lastClipPixels !== frame.pixels) {
+        const output = clipImage.data;
+        for (let index = 0; index < 128 * 64; ++index) {
+          const lit = frame.pixels[index >> 3] & (1 << (index & 7));
+          const offset = index * 4;
+          output[offset] = lit ? 240 : 21;
+          output[offset + 1] = lit ? 219 : 17;
+          output[offset + 2] = lit ? 255 : 33;
+          output[offset + 3] = 255;
+        }
+        clipContext.putImageData(clipImage, 0, 0);
+        lastClipPixels = frame.pixels;
+      }
+      canvas.imageSmoothingEnabled = false;
+      canvas.drawImage(clipCanvas, 16, 12, 288, 144);
+      setPreviewMode(mode, `${mode}: ${clip.name}`);
+      return true;
+    }
+
+    function renderLibrary(elapsed) {
+      const clips = library.clips.map(({id}) => clipCache.get(id)?.clip).filter(Boolean);
+      const duration = clips.reduce((sum, clip) => sum + clip.duration, 0);
+      if (!duration) return false;
+      let offset = reducedMotion.matches ? 0 : elapsed % duration;
+      for (const clip of clips) {
+        if (offset < clip.duration) return renderClip(clip, offset, 'Imported animation');
+        offset -= clip.duration;
+      }
+      return false;
+    }
+
+    function renderAnimation(animation, elapsed, pace) {
+      const mode = animation[0].toUpperCase() + animation.slice(1);
+      setPreviewMode(mode, `${mode} animation preview`);
+      const period = {calm:5000,normal:3200,fast:2000};
+      const fraction = reducedMotion.matches ? 0 : elapsed % period[pace] / period[pace];
+      const motion = fraction * Math.PI * 2;
+      const x = 160 + (animation === 'drift' ? Math.sin(motion) * 34 : 0);
+      const y = 83 + Math.cos(motion) * 6;
+      if (animation === 'ripple') {
+        for (let index = 0; index < 3; index += 1) {
+          const phase = (fraction + index / 3) % 1;
+          ring(x, y, 37 + phase * 36, `rgba(187,153,255,${0.48 * (1 - phase)})`);
+        }
+      }
+      if (animation === 'orbit') {
+        ring(x, y, 55, '#433257');
+        dot(x + 55 * Math.cos(motion), y + 55 * Math.sin(motion), 4, '#dec9ff');
+      }
+      dot(x, y, 34, '#35274c');
+      ring(x, y, 34, '#8967bb');
+      const blink = !reducedMotion.matches && elapsed % 4100 >= 3940;
+      canvas.fillStyle = '#e4ceff';
+      canvas.fillRect(x - 12, y - (blink ? 1 : 7), 5, blink ? 2 : 11);
+      canvas.fillRect(x + 7, y - (blink ? 1 : 7), 5, blink ? 2 : 11);
+      canvas.strokeStyle = '#b79ce6';
+      canvas.beginPath();
+      canvas.arc(x, y + 7, 7, 0.13 * Math.PI, 0.87 * Math.PI);
+      canvas.stroke();
+    }
+
+    function renderFrame(now) {
+      requestAnimationFrame(renderFrame);
+      if (!canvas || clipPreview?.url || now - lastFrame < 45) return;
+      lastFrame = now;
+      const settings = displaySettings;
+      canvas.fillStyle = '#151121';
+      canvas.fillRect(0, 0, screen.width, screen.height);
+      for (let row = 0; row < 8; row += 1) {
+        for (let column = 0; column < 16; column += 1) dot(15 + column * 19, 16 + row * 19, 0.8, '#3a2b4c');
+      }
+      if (clipPreview && renderClip(clipPreview.clip, now - clipPreview.started, 'Clip preview')) return;
+      if (startupPreview && now < startupPreview.greetingEnds) {
+        const hello = settings.name.trim() ? `Hi, ${settings.name.trim()}!` : 'Hi!';
+        const greeting = settings.greeting.trim() || defaults.greeting;
+        setPreviewMode('Startup greeting', [hello,greeting].filter(Boolean).join(' '));
+        centeredText(hello, 26, greeting ? 66 : 84, '#f0dbff');
+        if (greeting) centeredText(greeting, 15, 101, '#c7abea');
+        return;
+      }
+      if (startupPreview) {
+        if (startupPreview.clip && now < startupPreview.endsAt
+            && renderClip(startupPreview.clip, now - startupPreview.greetingEnds, 'Startup clip')) return;
+        startupPreview = undefined;
+      }
+      const elapsed = Math.max(0, now - viewSince);
+      if (settings.view === 'clock' || (settings.view === 'cycle' && elapsed % (animationDuration + clockDuration) >= animationDuration)) {
+        const clock = clockDisplay(settings.timezone || 'UTC');
+        setPreviewMode('Clock', `${clock.time}, ${clock.date}`);
+        centeredText(clock.time, 48, 71, '#f0dbff');
+        centeredText(clock.date, 15, 116, '#c7abea');
+        return;
+      }
+      if (settings.animation === 'library') {
+        if (!renderLibrary(elapsed)) renderAnimation('drift', elapsed, settings.pace);
+      } else {
+        renderAnimation(settings.animation, elapsed, settings.pace);
+      }
+    }
+
+    byId('replay').addEventListener('click', () => {
+      stopClipPreview();
+      const greetingEnds = performance.now() + greetingDuration;
+      const replay = {greetingEnds,endsAt:greetingEnds};
+      startupPreview = replay;
+      viewSince = greetingEnds;
+      if (library.intro) {
+        loadClip(library.intro).then((clip) => {
+          if (startupPreview === replay && performance.now() < replay.greetingEnds) {
+            replay.clip = clip;
+            replay.endsAt = replay.greetingEnds + clip.duration;
+            viewSince = replay.endsAt;
+          }
+        }).catch((error) => feedback(libraryFeedback, error.message, true));
+      }
+    });
+
+    function showClipSources() {
+      const base = 'https://github.com/huykhoong/esp32_dasai_mochi_clone_and_how_to/blob/main/some%20gif%20%28not%20enough%29/';
+      const names = [
+        'angry.gif', 'angry_2.gif', 'confused_2.gif', 'content.gif', 'determined.gif', 'embarrassed.gif',
+        'excited_2.gif', 'frustrated.gif', 'happy.gif', 'happy_2.gif', 'intro.gif', 'laugh.gif', 'love.gif',
+        'music.gif', 'proud.gif', 'relaxed.gif', 'sleepy.gif', 'sleepy_3.gif'
+      ];
+      const list = byId('clipSourceList');
+      for (const name of names) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = base + name;
+        link.textContent = name;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        item.append(link);
+        list.append(item);
+      }
+      byId('clipSources').hidden = false;
+    }
+
+    async function start() {
+      viewSince = performance.now();
+      requestAnimationFrame(renderFrame);
+      if (browserPreview) {
+        showClipSources();
+        connection.textContent = 'Browser preview';
+        byId('settingsIntro').textContent = 'Edit the settings here and preview them on the display.';
+        byId('previewNote').textContent = 'Display and clock shown using this browser.';
+        byId('networkIntro').textContent = 'Open Studio on your Mochi to scan and join a Wi-Fi network.';
+        byId('wifiControls').hidden = true;
+        try {
+          applySettings({...defaults,...JSON.parse(localStorage.getItem('mochi-studio-settings') || '{}')});
+        } catch {
+          applySettings(defaults);
+        }
+        await libraryAction('Loading browser animation storage…');
+        byId('replay').click();
+        return;
+      }
+      byId('saveSettings').disabled = true;
+      try {
+        applySettings(await api('/api/settings'));
+      } catch (error) {
+        feedback(settingsFeedback, error.message, true);
+      } finally {
+        byId('saveSettings').disabled = false;
+      }
+      libraryAction('Loading device animation storage…');
+      readStatus();
+      setInterval(readStatus, 2300);
+    }
+
+    start();
+  </script>
+</body>
+</html>
