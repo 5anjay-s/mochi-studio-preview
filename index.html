@@ -188,6 +188,13 @@
               <p class="hint" id="originalGifNote" hidden></p>
               <div class="buttons"><button class="primary" type="submit" id="addClip">Add to library</button></div>
             </form>
+            <form class="startup-form" id="animationPackForm">
+              <div class="field">
+                <label for="animationPackFile">Animation pack</label>
+                <input type="file" id="animationPackFile" accept=".mochipack" required>
+              </div>
+              <button type="submit" id="installAnimationPack" disabled>Install pack</button>
+            </form>
             <form class="startup-form" id="clipStartupForm">
               <div class="field">
                 <label for="clipIntro">After the startup greeting</label>
@@ -681,6 +688,7 @@
     let previewClock;
     const maxClips = 96;
     const maxClipBytes = 384 * 1024;
+    const maxPackBytes = 48 * 1024 * 1024;
     const libraryFeedback = byId('libraryFeedback');
     const clipCanvas = document.createElement('canvas');
     clipCanvas.width = 128;
@@ -768,7 +776,7 @@
               ...info,
               blob: new Blob([Uint8Array.from(atob(data), (character) => character.charCodeAt(0))])
             }));
-            return {intro:record.intro,clips};
+            return {...record,clips};
           },
           write: async (record) => {
             const clips = await Promise.all(record.clips.map(async ({blob,...info}) => {
@@ -780,7 +788,7 @@
               return {...info,data:btoa(binary)};
             }));
             try {
-              localStorage.setItem(key, JSON.stringify({intro:record.intro,clips}));
+              localStorage.setItem(key, JSON.stringify({...record,clips}));
             } catch {
               throw new Error('Could not save the browser library. Check available storage.');
             }
@@ -804,6 +812,8 @@
       byId('clipNameField').hidden = selection !== 1;
       byId('clipName').disabled = libraryBusy || full || selection !== 1;
       byId('addClip').disabled = libraryBusy || full || !selection;
+      byId('animationPackFile').disabled = libraryBusy;
+      byId('installAnimationPack').disabled = libraryBusy || !byId('animationPackFile').files.length;
       byId('clipIntro').disabled = byId('saveIntro').disabled = libraryBusy || !library.clips.length;
       byId('clipList').querySelectorAll('button').forEach((button) => { button.disabled = libraryBusy; });
     }
@@ -1013,7 +1023,11 @@
         if (browserPreview) {
           const clips = previewRecords.clips.filter(({id}) => id !== clip.id);
           const intro = previewRecords.intro === clip.id ? '' : previewRecords.intro;
-          await previewStore.write({intro,clips});
+          const record = {...previewRecords,intro,clips};
+          if (/^pack-[a-f0-9]{18}-[1-9]\d*$/.test(clip.id)) {
+            record.removedPackClips = [...(record.removedPackClips || []),clip.id];
+          }
+          await previewStore.write(record);
         } else {
           await api('/api/animation/remove', {id:clip.id});
         }
@@ -1040,12 +1054,11 @@
       updateLibraryControls();
     }
 
-    async function addLibraryClip(file, name, availableBytes) {
+    async function addLibraryClip(file, name, availableBytes, id = clipId(name)) {
       const blob = await compileMochiClip(file, name);
       if (blob.size > maxClipBytes) throw new Error('The converted clip exceeds 384 KiB. Try a shorter GIF.');
       if (blob.size > availableBytes) throw new Error('The clip exceeds the available device storage.');
       const decoded = playbackClip(readMochiClip(await blob.arrayBuffer()));
-      const id = clipId(name);
       let originalOmitted = false;
       if (browserPreview) {
         const entry = {id,name:decoded.name,frameCount:decoded.frames.length,size:blob.size,blob};
@@ -1085,6 +1098,133 @@
     }
 
     byId('clipFile').addEventListener('change', updateClipSelection);
+
+    async function readAnimationPack(blob) {
+      if (!blob.size || blob.size > maxPackBytes) throw new Error('Choose an animation pack up to 48 MiB.');
+      let pack;
+      try {
+        pack = JSON.parse(await blob.text());
+      } catch {
+        throw new Error('This is not a readable Mochi Studio animation pack.');
+      }
+      if (pack?.format !== 'mochi-studio-pack-1' || typeof pack.id !== 'string' || !/^[a-f0-9]{64}$/.test(pack.id)
+          || !Array.isArray(pack.clips) || !pack.clips.length || pack.clips.length > maxClips) {
+        throw new Error('Choose a Mochi Studio animation pack containing 1 to 96 GIFs.');
+      }
+      return pack;
+    }
+
+    function gifFromPack(clip) {
+      if (typeof clip?.name !== 'string' || !/^[ -~]{1,48}$/.test(clip.name) || !clip.name.trim()) {
+        throw new Error('The clip name must use 1 to 48 printable basic characters.');
+      }
+      const gif = clip.gif;
+      if (typeof gif !== 'string' || !gif.length || gif.length > Math.ceil(mochiMaxImageBytes / 3) * 4
+          || gif.length % 4 || /[^A-Za-z0-9+/=]/.test(gif)) {
+        throw new Error('The clip must contain a GIF up to 10 MiB.');
+      }
+      let bytes;
+      try {
+        bytes = Uint8Array.from(atob(gif), (character) => character.charCodeAt(0));
+        if (bytes.length > mochiMaxImageBytes || mochiImageFormat(bytes) !== 'gif') throw new Error();
+      } catch {
+        throw new Error('The clip must contain a GIF up to 10 MiB.');
+      }
+      return new File([bytes], `${clip.name}.gif`, {type:'image/gif'});
+    }
+
+    async function downloadHostedPack(path) {
+      const url = new URL(path, location.href);
+      if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) {
+        throw new Error('The included pack must be hosted with this preview.');
+      }
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 60000);
+      try {
+        const response = await fetch(url, {mode:'same-origin',redirect:'error',signal:controller.signal});
+        if (!response.ok || !response.body) throw new Error('The pack is unavailable.');
+        if (Number(response.headers.get('Content-Length')) > maxPackBytes) throw new Error('The included pack exceeds 48 MiB.');
+        const reader = response.body.getReader();
+        const chunks = [];
+        let size = 0;
+        while (true) {
+          const {value,done} = await reader.read();
+          if (done) break;
+          size += value.byteLength;
+          if (size > maxPackBytes) {
+            controller.abort();
+            throw new Error('The included pack exceeds 48 MiB.');
+          }
+          chunks.push(value);
+        }
+        return new Blob(chunks);
+      } catch {
+        throw new Error('Could not load the included animation pack. Reload or choose the pack file to retry.');
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    async function installAnimationPack(blob, hosted = false) {
+      const pack = await readAnimationPack(blob);
+      const installed = browserPreview ? (previewRecords.installedPacks || []) : [];
+      if (installed.includes(pack.id)) return hosted ? '' : 'This pack is already installed in this browser.';
+
+      const clipIds = new Set(library.clips.map(({id}) => id));
+      const removed = new Set(browserPreview ? previewRecords.removedPackClips || [] : []);
+      let availableBytes = browserPreview ? Infinity : library.freeBytes;
+      let added = 0;
+      let unchanged = 0;
+      let originalsOmitted = 0;
+      const errors = [];
+      for (const [index, clip] of pack.clips.entries()) {
+        const id = `pack-${pack.id.slice(0,18)}-${index + 1}`;
+        if (clipIds.has(id) || removed.has(id)) {
+          unchanged++;
+          continue;
+        }
+        if (clipIds.size >= maxClips || availableBytes <= 0) {
+          errors.push('The library is full.');
+          break;
+        }
+        feedback(libraryFeedback, `Installing clip ${index + 1} of ${pack.clips.length}…`);
+        try {
+          const result = await addLibraryClip(gifFromPack(clip), clip.name, availableBytes, id);
+          availableBytes -= result.size;
+          clipIds.add(id);
+          added++;
+          originalsOmitted += Number(result.originalOmitted);
+        } catch (error) {
+          errors.push(`Clip ${index + 1}: ${error.message}`);
+        }
+      }
+
+      const remaining = pack.clips.length - added - unchanged;
+      if (!remaining && browserPreview) {
+        const record = {...previewRecords,installedPacks:[...installed,pack.id]};
+        try {
+          await previewStore.write(record);
+          previewRecords = record;
+        } catch {
+          return `Added ${added} clip${added === 1 ? '' : 's'}. The browser could not record the completed installation.`;
+        }
+      }
+      const result = `Added ${added} clip${added === 1 ? '' : 's'} from the animation pack.`
+        + (unchanged ? ` ${unchanged} already accounted for.` : '')
+        + (originalsOmitted ? ' Browser storage could only keep OLED previews for some clips.' : '');
+      if (!remaining) return result;
+      const partial = `${result} ${remaining} could not be installed. ${errors[0]} Choose the same pack to retry.`;
+      if (!added && !unchanged) throw new Error(partial);
+      return partial;
+    }
+
+    byId('animationPackFile').addEventListener('change', updateLibraryControls);
+    byId('animationPackForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const file = byId('animationPackFile').files[0];
+      if (!file || !library.available) return;
+      libraryAction('Reading animation pack…', () => installAnimationPack(file));
+    });
 
     byId('clipUploadForm').addEventListener('submit', (event) => {
       event.preventDefault();
@@ -1571,12 +1711,25 @@
         byId('previewNote').textContent = 'Display and clock shown using this browser.';
         byId('networkIntro').textContent = 'Open Studio on your Mochi to scan and join a Wi-Fi network.';
         byId('wifiControls').hidden = true;
+        let saved = {};
         try {
-          applySettings({...defaults,...JSON.parse(localStorage.getItem('mochi-studio-settings') || '{}')});
+          saved = JSON.parse(localStorage.getItem('mochi-studio-settings') || '{}') || {};
         } catch {
-          applySettings(defaults);
+          // Continue with default settings if the browser cannot read saved values.
         }
+        applySettings({...defaults,...saved});
+        const initialSettings = displaySettings;
         await libraryAction('Loading browser animation storage…');
+        const includedPack = document.documentElement.dataset.mochiPack;
+        if (includedPack && library.available && /^https?:$/.test(location.protocol)) {
+          await libraryAction('Loading included animation pack…', async () => {
+            return installAnimationPack(await downloadHostedPack(includedPack), true);
+          });
+          if (!saved.animation && displaySettings === initialSettings && library.clips.some(({id}) => id.startsWith('pack-'))) {
+            applySettings({...displaySettings,animation:'library'});
+            preloadClips();
+          }
+        }
         byId('replay').click();
         return;
       }
