@@ -160,7 +160,40 @@
       .shell {padding:15px 11px 13px}
     }
     @media(prefers-reduced-motion:reduce) {*,*::before,*::after{transition:none!important}}
-  #clipStartupForm,#clipUploadForm{scroll-margin-top:120px}#usbPlaylistProgress{width:100%;accent-color:var(--accent)}.nav-links{scrollbar-width:none}</style>
+  .boot-fields #clipStartupForm {display:block;margin:0}
+    .boot-fields .field,.boot-fields form {min-width:0}
+    .boot-fields #clipStartupForm select {width:100%}
+    .boot-fields select {min-width:0}
+    .setup-route {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 15px}
+    .setup-route a:last-child {color:var(--accent);background:#163d39;border-color:#42867c}
+    #flowCaption {padding:11px 12px;margin-top:16px;border-left:2px solid var(--accent);font:500 .78rem/1.65 var(--mono);color:#b4eee0;background:#0a1820}
+    .nav-links {scrollbar-width:none}
+    #clipStartupForm,#clipUploadForm,#name,#transferTools {scroll-margin-top:120px}
+    .flash-jump {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;background:var(--accent);color:#092320;font-size:.96rem;font-weight:750;text-decoration:none;border-radius:10px;margin-top:2px}
+    .flash-jump:hover {background:#a5ffe7}
+    #quickCount {font:650 .77rem var(--mono);background:#0b3b3422;padding:5px 8px;border-radius:5px}
+    .install-summary {display:grid;font-size:.88rem}
+    .install-summary>div {display:grid;align-items:baseline;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid #283847}
+    .install-summary strong {overflow-wrap:anywhere;font-weight:580}
+    .install-summary span {color:var(--muted);font-size:.83rem}
+    .install-links {display:flex;flex-wrap:wrap;gap:8px 17px;padding:13px 0 19px;font-size:.82rem}
+    .selection-detail {font-size:.87rem;color:var(--accent);border-block:1px solid var(--line);padding:11px 0}
+    .selection-detail summary,#portHelp summary {cursor:pointer;font-weight:650}
+    #installNetwork {border-radius:10px;padding:15px;border:1px solid #2c4549;background:#0c191f}
+    #networkFields {margin-top:13px}
+    #networkPrivacy {margin-top:10px}
+    .install-warning {padding:12px 14px;margin:16px 0 14px;background:#2e2619;color:#ffdfa2;border-radius:8px;font-size:.84rem;line-height:1.55}
+    .consent {display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;cursor:pointer}
+    .consent input {flex:0 0 auto;margin:2px 0 0}
+    #flasherPanel {border-color:#38736c;box-shadow:0 0 32px #17443924}
+    #flasherPanel>.hint {margin-top:16px}
+    #flasherStatus {min-height:23px}
+    #installProgress,#usbPlaylistProgress {width:100%;accent-color:var(--accent);margin-top:16px}
+    #flashEverything,#checkSetup {min-height:44px}
+    @media(max-width:705px){.install-summary>div{grid-template-columns:90px minmax(0,1fr);gap:9px}#flashEverything,#checkSetup{width:100%}.setup-route a{font-size:.8rem;padding:9px 5px}}
+    @media(min-width:706px) and (max-height:740px){.preview{position:static}}
+    @media(min-width:706px) and (max-width:1100px){.bar{flex-wrap:wrap;gap:5px 12px;padding:9px 0}.nav-links{order:3;flex-basis:100%;justify-content:space-between}.nav-links a{padding:5px}.card,.preview{scroll-margin-top:120px}.preview{top:119px}}
+  </style>
 </head>
 <body>
   <header>
@@ -174,7 +207,7 @@
         <a href="#settingsPanel">Playback</a>
         <a href="#hardwarePanel">Hardware</a>
         <a href="#connectionsPanel">Connections</a>
-        <a href="#flasherPanel">Flash ESP</a>
+        <a href="#flasherPanel">Flash USB</a>
       </nav>
       <span class="indicator" id="connection">Checking device</span>
     </div>
@@ -222,7 +255,7 @@
           <ol class="guide-lines">
             <li>With power disconnected, connect OLED <strong>SDA → GPIO 8</strong> and <strong>SCL → GPIO 9</strong>. Use 3.3 V and GND for a compatible SSD1306 I²C module. The default address is 0x3C.</li>
             <li>Connect the passive buzzer module’s signal to <strong>GPIO 2</strong> and the digital touch module’s OUT to <strong>GPIO 4</strong>. Share GND and use 3.3 V logic.</li>
-            <li>Install Studio 1.2 over USB on a computer. Close the installer, choose your GIFs and use Send selected GIFs. To connect your phone, hold touch for <strong>four seconds</strong> to show Wi-Fi credentials and enable Bluetooth.</li>
+            <li>Choose your GIFs and settings in Studio, then use Flash everything on your computer. To connect your phone, hold touch for <strong>four seconds</strong> to show Wi-Fi credentials and enable Bluetooth.</li>
             <li>Open Studio in Android Chrome, choose <strong>Phone → Connect Bluetooth</strong>, and select Mochi Studio. The phone sends its clock automatically.</li>
             <li>For Wi-Fi setup, join the network shown on the OLED. Open <a href="http://192.168.4.1/">192.168.4.1</a> to connect to your 2.4 GHz network and sync after each power cycle.</li>
           </ol>
@@ -233,7 +266,7 @@
     <h2 id="galleryTitle">Mochi animations</h2>
     <span class="preview-tag" id="galleryCount"></span>
   </div>
-  <p class="subtitle">Tap an animation to play it. Select the clips to send to your ESP32-C3.</p>
+  <p class="subtitle">Tap a GIF to preview it. Check the ones to include when you flash.</p>
   <div class="gallery-filter">
     <input id="gallerySearch" type="search" aria-label="Search animation names" placeholder="Find an animation">
     <select id="galleryFilter" aria-label="Filter animations">
@@ -252,7 +285,7 @@
     <button id="galleryAll" type="button">Select all</button>
     <button id="galleryNone" type="button">Clear</button>
     <button id="galleryRestore" type="button" hidden>Restore hidden GIFs</button>
-    <a class="primary-link" href="#transferTools">Review and send</a>
+    <a class="primary-link" href="#flasherPanel">Review &amp; flash</a>
   </div>
   <p class="hint" id="gallerySelection"></p>
   <p class="hint" id="galleryStorage"></p>
@@ -281,9 +314,10 @@
         </div>
         <p class="subtitle" id="bleStatus" role="status">Checking Bluetooth…</p>
         <div id="remotePairing" hidden>
-          <p class="hint">On Android, open this page in Chrome and turn on Bluetooth. Tap Connect Bluetooth, then choose Mochi Studio in Chrome’s device picker.</p>
+          <p class="hint">On Android, open this page in Chrome and turn on Bluetooth. Tap Connect Bluetooth, then choose Mochi Studio or Mochi in Chrome’s picker. If it is missing, allow Nearby devices for Chrome and try Find nearby devices. Only select your Mochi.</p>
           <div class="buttons">
             <button type="button" class="primary" id="bleConnect">Connect Bluetooth</button>
+            <button type="button" id="bleBrowse">Find nearby devices</button>
             <button type="button" id="bleReconnect" hidden>Reconnect</button>
             <button type="button" id="bleDisconnect" hidden>Disconnect</button>
           </div>
@@ -350,14 +384,14 @@
             <div class="field">
               <label for="view">Display</label>
               <select id="view" name="view">
-                <option value="cycle">Alternate animation and clock</option><option value="clock">Clock</option><option value="animation">Animation</option>
+                <option value="cycle">Clock, then animations</option><option value="clock">Clock</option><option value="animation">Animation</option>
               </select>
             </div>
             <div class="field">
               <label for="animation">Animation</label>
               <select id="animation" name="animation">
                 <option value="drift">Drift</option><option value="ripple">Ripple</option><option value="orbit">Orbit</option>
-                <option value="library">Imported animations</option>
+                <option value="library">Selected GIFs</option>
               </select>
             </div>
             <div class="field">
@@ -386,7 +420,7 @@
           <div class="field-grid">
             <div class="field">
               <label for="timeGreeting">Startup greeting</label>
-              <select id="timeGreeting" name="timeGreeting"><option value="1">Based on local time</option><option value="0">Use my greeting</option></select>
+              <select id="timeGreeting" name="timeGreeting"><option value="1">Based on local time</option><option value="0">Hi + name and message</option></select>
             </div>
             <div class="field">
               <label for="clockFace">Clock style</label>
@@ -496,8 +530,8 @@
                 <button type="button" class="primary" id="downloadTransfer">Download setup</button>
               </div>
               <div id="usbPlaylistControls" class="subsection">
-                <h3>Send the playlist over USB</h3>
-                <p class="hint">For Mochi Studio 1.2 or later. Close the installer and serial monitor, then select the board’s USB port. This updates the checked GIFs and startup clip. Use Download setup for hardware and other settings.</p>
+                <h3>Update GIFs only</h3>
+                <p class="hint">For an existing Studio 1.2 or newer installation. This changes only the selected GIFs and intro. Close other serial monitors first.</p>
                 <div class="buttons">
                   <button type="button" id="sendUsbPlaylist" class="primary">Send selected GIFs over USB</button>
                   <button type="button" id="cancelUsbPlaylist" hidden>Cancel transfer</button>
@@ -519,7 +553,7 @@
             </div>
           </div>
           <ul class="clip-list" id="clipList" aria-label="Imported animations"></ul>
-          <p class="hint" id="clipListHint">Choose Imported animations in Playback and save settings to play the library after startup.</p>
+          <p class="hint" id="clipListHint">Choose Selected GIFs in Playback and save settings to play the library after startup.</p>
         </div>
         <p class="feedback" id="libraryFeedback" role="status"></p>
         <details class="clip-sources" id="clipSources" hidden>
@@ -667,18 +701,58 @@
         </form>
       </section>
       <section class="card" id="flasherPanel" aria-labelledby="flasherHeading">
-        <h2 id="flasherHeading">USB firmware installer</h2>
-        <p class="subtitle">Install Mochi Studio 1.2.0 on a 4 MB ESP32-C3 using a USB data cable.</p>
-        <p class="hint" id="flasherWarning"><strong>Flashing replaces the firmware on your Mochi.</strong> It may erase saved settings and animations. Back up anything you want to keep before installing.</p>
-        <div class="buttons">
-          <esp-web-install-button id="flasherInstaller" manifest="./firmware/manifest.json" hidden>
-            <button class="primary" type="button" slot="activate" aria-describedby="flasherWarning">Connect USB and install</button>
-          </esp-web-install-button>
-          <button type="button" id="flasherRetry" hidden>Retry installer</button>
-          <a id="flasherHosted" href="https://5anjay-s.github.io/mochi-studio-preview/#flasherPanel" hidden>Open the hosted installer</a>
+        <div class="library-head">
+          <h2 id="flasherHeading">Review &amp; flash</h2>
+          <span class="preview-tag">C3 · 4 MB · v1.3.0</span>
         </div>
+        <p class="subtitle">One USB connection installs the firmware, GIFs, greeting and all current settings. Unsaved changes are included.</p>
+        <div class="install-summary">
+          <div><span>Startup</span><strong id="reviewIntro"></strong></div>
+          <div><span>Greeting</span><strong id="reviewMessage"></strong></div>
+          <div><span>On screen</span><strong id="reviewCycle"></strong></div>
+          <div><span>Sound &amp; touch</span><strong id="reviewSound"></strong></div>
+          <div><span>Hardware</span><strong id="reviewWiring"></strong></div>
+        </div>
+        <details class="selection-detail">
+          <summary id="reviewPlaylist">Loading selection…</summary>
+          <p id="reviewNames" class="hint"></p>
+        </details>
+        <div class="install-links"><a href="#guidePanel">Startup</a><a href="#gallery">GIFs</a><a href="#settingsPanel">Playback</a><a href="#hardwarePanel">Hardware</a></div>
+        <form id="installNetwork" autocomplete="off">
+          <div class="field-grid">
+            <div class="field">
+              <label for="installBluetooth">Bluetooth LE</label>
+              <select id="installBluetooth"><option value="1">On · Android remote</option><option value="0">Off</option></select>
+            </div>
+            <div class="field">
+              <label for="installWifi">Wi-Fi and clock sync</label>
+              <select id="installWifi"><option value="keep">Keep current network</option><option value="new">Set up 2.4 GHz Wi-Fi</option></select>
+            </div>
+          </div>
+          <div id="networkFields" class="field-grid" hidden>
+            <div class="field"><label for="installSsid">Wi-Fi name</label><input id="installSsid" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" disabled required></div>
+            <div class="field"><label for="installPassword">Wi-Fi password</label><input id="installPassword" type="password" autocomplete="new-password" maxlength="64" placeholder="Blank for open Wi-Fi" disabled></div>
+          </div>
+          <p id="networkPrivacy" class="hint">Wi-Fi is optional. Connect the Android remote to sync the clock after power loss.</p>
+        </form>
+        <p class="install-warning" id="flasherWarning">This replaces the firmware, settings and stored GIFs. Back up anything you want to keep. Use a USB data cable and close other serial connections first.</p>
+        <label class="consent"><input id="confirmInstall" type="checkbox"> I’m ready to replace the firmware and GIFs on my ESP32-C3.</label>
+        <div class="buttons">
+          <button class="primary" type="button" id="flashEverything" disabled>Flash everything via USB</button>
+          <button type="button" id="checkSetup">Check setup only</button>
+          <a id="flasherHosted" href="https://5anjay-s.github.io/mochi-studio-preview/#flasherPanel" hidden>Open hosted installer</a>
+        </div>
+        <progress id="installProgress" max="100" value="0" hidden aria-label="Installation progress"></progress>
         <p class="feedback" id="flasherStatus" role="status">Checking browser support…</p>
-        <p class="hint">After installation, close the installer and <a href="#transferTools">send your playlist over USB</a>. For full settings join setup Wi-Fi and open <a href="http://192.168.4.1/">192.168.4.1</a> to apply your settings and animations.</p>
+        <details class="clip-sources" id="portHelp">
+          <summary>Can’t open the serial port?</summary>
+          <ol class="guide-lines">
+            <li>Close Huykhong’s setup or installer tab, any second Studio tab, Arduino Serial Monitor and other USB serial tools.</li>
+            <li>Unplug and reconnect the data cable. In desktop Chrome or Edge select the Espressif USB serial port. Its COM number can change.</li>
+            <li>If the port opens but the bootloader won’t respond, hold BOOT, tap RESET and release BOOT. Retry the installation. Tap RESET after completion if needed.</li>
+          </ol>
+        </details>
+        <p class="hint">For future GIF-only changes, use <a href="#transferTools">Update playlist</a>. For phone control after flashing, open the <a href="#bleControls">Android remote</a>.</p>
       </section>
       <section class="card" id="connectionsPanel" aria-labelledby="wifiHeading">
         <h2 id="wifiHeading">Connections</h2>
@@ -1141,10 +1215,10 @@
       const normalized = zone === 'Asia/Calcutta' ? 'Asia/Kolkata' : zone;
       return [...byId('timezone').options].some(option => option.value === normalized) ? normalized : '';
     }
-    const defaults = {name:'',greeting:'How are you doing?',timezone:localZone() || 'Asia/Kolkata',view:'cycle',animation:'drift',pace:'normal',sound:'chime'};
+    const defaults = {name:'Sanjay',greeting:'How are you doing?',timezone:localZone() || 'Asia/Kolkata',view:'cycle',animation:'drift',pace:'normal',sound:'chime'};
     const hardwareDefaults = {display:'ssd1306-64',sda:8,scl:9,address:60,flip:0,buzzerEnabled:1,buzzer:2,touchEnabled:1,touch:4,touchActiveHigh:1};
     const behaviorDefaults = {
-      timeGreeting:1,clockFace:'digital',animationSeconds:12,clockSeconds:4,
+      timeGreeting:0,clockFace:'digital',animationSeconds:12,clockSeconds:4,
       speedPercent:100,clipDelaySeconds:5,invertGif:0,defaultClip:'',
       singleTouch:'next',doubleTouch:'none',longTouch:'clock'
     };
@@ -1196,6 +1270,7 @@
     let clipPreviewRequest = 0;
     let preloadRequest = 0;
     let onlineGallery;
+    let initialStudioPreset = false;
     let clockPreviewUntil = 0;
 
     function feedback(element, message, isError = false) {
@@ -2349,18 +2424,20 @@
       }
       const name = settings.name.trim();
       const line = settings.greeting.trim() || defaults.greeting;
-      setPreviewMode('Startup greeting', [hello,name,line].filter(Boolean).join(' '));
-      const first = elapsed < 1700;
-      const rise = reducedMotion.matches ? 0 : 8 * Math.max(0, 1 - (first ? elapsed : elapsed - 1700) / 300);
-      if (first && name) {
-        centeredText(hello, 18, 48 + rise, '#86c5b6');
-        centeredText(name, 35, 94 + rise, '#cbfff0');
-      } else if (first) centeredText(hello + '!', 29, 82 + rise, '#cbfff0');
-      else {
-        centeredText(name || hello + '!', 25, 51 + rise, '#cbfff0');
-        const lines = line.length <= 24 ? [line] : splitMessage(line);
-        lines.forEach((text,index) => centeredText(text,16,95 + index * 21 + rise,'#a2e4d4'));
+      if (startupPreview) {
+        startupPreview.hello ??= hello;
+        hello = startupPreview.hello;
       }
+      const title = name ? hello + ' ' + name + ',' : hello + '!';
+      setPreviewMode('Startup greeting', title + ' ' + line);
+      const rise = reducedMotion.matches ? 0 : 10 * Math.max(0, 1 - elapsed / 240) ** 2;
+      const long = title.length > 21;
+      if (long) {
+        centeredText(hello,17,29 + rise,'#86c5b6');
+        centeredText(name + ',',24,60 + rise,'#cbfff0');
+      } else centeredText(title,32,54 + rise,'#cbfff0');
+      const lines = line.length <= 21 ? [line] : splitMessage(line);
+      lines.forEach((text,index) => centeredText(text,17,(lines.length > 1 ? 92 : 102) + index * 22 + rise,'#a2e4d4'));
       canvas.fillStyle = '#77e5c6';
       canvas.fillRect(32,147,256 * Math.min(1,elapsed / greetingDuration),2);
     }
@@ -2380,7 +2457,7 @@
     function showLiveClock() {
       const zone = browserPreview ? displaySettings.timezone : liveStatus?.timezone || displaySettings.timezone;
       const current = clockDisplay(zone);
-      const source = browserPreview ? 'Browser preview' : ({phone:'Android Bluetooth',browser:'Setup browser',network:'Network time',system:'Device clock'})[liveStatus?.clockSource] || 'Waiting for clock sync';
+      const source = browserPreview ? 'Browser preview' : ({installer:'Installation time · sync phone for accuracy',phone:'Android Bluetooth',browser:'Setup browser',network:'Network time',system:'Device clock'})[liveStatus?.clockSource] || 'Waiting for clock sync';
       byId('clockDescription').textContent = source;
       byId('sideTime').textContent = byId('clockLocalTime').textContent = current.time || '--:--';
       byId('sideDate').textContent = byId('clockLocalDate').textContent = friendlyDate(current.date) || 'Waiting for sync';
@@ -2482,13 +2559,15 @@
       const animationDuration = displayBehavior.animationSeconds * 1000;
       const clockDuration = displayBehavior.clockSeconds * 1000;
       const elapsed = Math.max(0, now - viewSince);
-      if (settings.view === 'clock' || (settings.view === 'cycle' && elapsed % (animationDuration + clockDuration) >= animationDuration)) {
+      const period = animationDuration + clockDuration;
+      const phase = elapsed % period;
+      if (settings.view === 'clock' || (settings.view === 'cycle' && phase < clockDuration)) {
         renderClock(settings, settings.view === 'clock' ? elapsed % 6000 >= 3000
-          : elapsed % (animationDuration + clockDuration) >= animationDuration + clockDuration / 2);
+          : phase >= clockDuration / 2);
         return;
       }
       if (settings.animation === 'library') {
-        const paused = settings.view === 'cycle' ? Math.floor(elapsed / (animationDuration + clockDuration)) * clockDuration : 0;
+        const paused = settings.view === 'cycle' ? (Math.floor(elapsed / period) + 1) * clockDuration : 0;
         if (!renderLibrary(elapsed - paused)) {
           if (!onlineGallery) renderAnimation('drift',elapsed,settings.pace);
           else {
@@ -2563,7 +2642,7 @@
         connection.textContent = 'Browser preview';
         byId('settingsIntro').textContent = 'Edit the settings here and preview them on the display.';
         byId('previewNote').textContent = 'Display and clock shown using this browser.';
-        byId('networkIntro').textContent = 'Open Studio on your Mochi to scan and join a Wi-Fi network.';
+        byId('networkIntro').textContent = 'Set up Wi-Fi under Review & flash or join the device setup network later.';
         byId('wifiControls').hidden = true;
         let saved = {};
         try {
@@ -2571,12 +2650,38 @@
         } catch {
           // Continue with default settings if the browser cannot read saved values.
         }
+        try { initialStudioPreset = !!onlineGallery && !localStorage.getItem('mochi-profile-13'); } catch {}
+        if (initialStudioPreset) {
+          if (!saved.name) saved.name = 'Sanjay';
+          if (!saved.greeting) saved.greeting = defaults.greeting;
+          saved.animation = 'library';
+          saved.view = 'cycle';
+          try {
+            localStorage.setItem('mochi-studio-settings',JSON.stringify(saved));
+          } catch {}
+        }
         if (saved.timezone === 'Asia/Calcutta') saved.timezone = 'Asia/Kolkata';
         applySettings({...defaults,...saved});
         if (onlineGallery && !saved.animation) applySettings({...displaySettings,animation:'library'});
         await profiles;
+        if (initialStudioPreset) {
+          applyBehaviorSettings({...displayBehavior,timeGreeting:0});
+          try {
+            localStorage.setItem('mochi-studio-behavior-v1',JSON.stringify(displayBehavior));
+          } catch {}
+        }
         const initialSettings = displaySettings;
         await libraryAction('Loading browser animation storage…');
+        if (initialStudioPreset && library.available) {
+          if (!library.intro && library.clips.some(clip => clip.id === 'pg-smile')) {
+            library.intro = 'pg-smile';
+            byId('clipIntro').value = library.intro;
+            previewRecords.intro = library.intro;
+            try { await previewStore.write(previewRecords); } catch {}
+          }
+          try { localStorage.setItem('mochi-profile-13','yes'); } catch {}
+          initialStudioPreset = false;
+        }
         const includedPack = document.documentElement.dataset.mochiPack;
         if (includedPack && library.available && /^https?:$/.test(location.protocol)) {
           await libraryAction('Loading included animation pack…', async () => {
@@ -2640,6 +2745,7 @@
       }
       updateTransferSelection();
       onlineGallery?.save();
+      document.dispatchEvent(new Event('studio-selection'));
     }
 
     function createTransferCheckbox(clip) {
@@ -2685,7 +2791,7 @@
       return entry.blob;
     }
 
-    async function createTransferBlob() {
+    async function createTransferBlob(report) {
       const playlist = selectedTransferIds();
       const intro = library.clips.some(({id}) => id === library.intro) ? library.intro : '';
       const include = new Set(playlist);
@@ -2701,6 +2807,7 @@
       if (include.size > maxClips) throw new Error('Select up to 96 clips including startup and gesture GIFs.');
       const clips = [];
       for (const id of include) {
+        if (report) report(clips.length,include.size,library.clips.find(clip => clip.id === id)?.name || id);
         feedback(libraryFeedback,'Preparing GIF ' + (clips.length + 1) + ' of ' + include.size + '…');
         const bytes = new Uint8Array(await (await transferClipBlob(id)).arrayBuffer());
         clips.push({id,data:encodeTransferBytes(bytes)});
@@ -2828,6 +2935,7 @@
       const message = byId('remoteFeedback');
       const connect = byId('bleConnect');
       const reconnect = byId('bleReconnect');
+      const browse = byId('bleBrowse');
       const disconnect = byId('bleDisconnect');
       const sync = byId('bleSyncTime');
       const buttons = [
@@ -2857,6 +2965,8 @@
         mode.classList.toggle('online', !browserPreview || linked);
         connect.disabled = pending || !bluetooth;
         connect.hidden = linked;
+        browse.hidden = linked;
+        browse.disabled = pending || !bluetooth;
         reconnect.hidden = !previousDevice || linked;
         reconnect.disabled = pending;
         disconnect.hidden = !linked;
@@ -2949,7 +3059,7 @@
             disable.disabled = !state.available || !state.enabled;
             const stateText = !state.available ? 'This firmware supports Wi-Fi control only.'
               : state.connected ? 'A phone is connected to Bluetooth.'
-              : state.enabled ? (state.name || 'Mochi Studio') + ' is visible to the Bluetooth remote.'
+              : state.enabled ? state.advertising === false ? 'Bluetooth is on. Waiting for the C3 to advertise.' : (state.name || 'Mochi Studio') + ' is advertising nearby.'
               : 'Turn on Bluetooth to use the Android remote away from setup Wi-Fi.';
             feedback(stateLabel, stateText);
           } catch (error) {
@@ -2985,7 +3095,7 @@
         if (retry) retryTimer = setTimeout(() => pair(true), 1400);
       }
 
-      async function pair(reuse) {
+      async function pair(reuse, all = false) {
         if (pending || !bluetooth || (reuse && !previousDevice)) return;
         releaseDevice();
         const current = ++session;
@@ -2995,7 +3105,7 @@
         feedback(status, reuse ? 'Reconnecting to Mochi…' : 'Choose Mochi Studio in the Bluetooth picker.');
         try {
           const selected = reuse ? previousDevice : await bluetooth.requestDevice({
-            filters:[{services:[serviceId]}, {namePrefix:'Mochi Studio'}],
+            ...(all ? {acceptAllDevices:true} : {filters:[{services:[serviceId]}, {namePrefix:'Mochi'}]}),
             optionalServices:[serviceId]
           });
           device = previousDevice = selected;
@@ -3031,7 +3141,7 @@
           let hint = 'Could not connect. Hold the touch sensor for four seconds, then retry.';
           if (error.name === 'NotFoundError') {
             hint = selected ? 'Mochi Studio service unavailable. Check the installed firmware and reconnect.'
-              : 'No device selected. Turn on Bluetooth and choose Mochi Studio in Chrome.';
+              : 'No device selected. Hold touch for four seconds, then try Find nearby devices. Make sure Studio firmware is installed.';
           } else if (error.name === 'SecurityError' || error.name === 'NotAllowedError') {
             hint = 'Allow nearby device access for Chrome in Android settings, then retry.';
           }
@@ -3045,6 +3155,7 @@
       }
 
       connect.addEventListener('click', () => pair(false));
+      browse.addEventListener('click', () => pair(false,true));
       reconnect.addEventListener('click', () => pair(true));
       disconnect.addEventListener('click', () => {
         ++session;
@@ -3064,90 +3175,745 @@
       }
       refreshRemote();
     }
-    function initializeMochiFlasher() {
-      const panel = byId('flasherPanel');
-      if (!panel || panel.dataset.initialized) return;
-      panel.dataset.initialized = 'true';
+    /*!
+@wasm-os/mklfs 0.1.0 by the karaxuna/wasm-os contributors
+https://github.com/karaxuna/wasm-os/tree/399b99abc27f63c25dc40ebbf724022af2ea3d8e/mklfs
+npm SHA-512 y+o3TY6orSpO+1yHDPAC2GmhUip2qm3FCZ0v0cjg81e1zhJ2T+oN5eCpE9/CG9KZv1y9R4h72jRDDOoE6la+gw==
+Browser adaptation: embedded original WASM, omitted Node loader and sparse flashing helper.
 
-      const installer = byId('flasherInstaller');
-      const retry = byId('flasherRetry');
-      const hosted = byId('flasherHosted');
-      const status = byId('flasherStatus');
+MIT License
 
-      if (location.protocol === 'file:' || !globalThis.isSecureContext) {
-        hosted.hidden = false;
-        feedback(status, 'Open the hosted HTTPS Studio to install over USB.');
-        return;
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Copyright (c) 2022, The littlefs authors.
+Copyright (c) 2017, Arm Limited. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+-  Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+-  Redistributions in binary form must reproduce the above copyright notice, this
+   list of conditions and the following disclaimer in the documentation and/or
+   other materials provided with the distribution.
+-  Neither the name of ARM nor the names of its contributors may be used to
+   endorse or promote products derived from this software without specific prior
+   written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*/
+const studioLittleFS = (() => {
+/**
+ * Default geometry, matching ESP-IDF's esp_littlefs defaults. An image only
+ * mounts if these match the mounting side's configuration.
+ */
+const DEFAULT_GEOMETRY = {
+  blockSize: 4096,
+  readSize: 128,
+  progSize: 128,
+  cacheSize: 512,
+  lookaheadSize: 128,
+};
+
+const textEncoder = new TextEncoder();
+
+async function instantiate(wasmBytes) {
+
+  const { instance } = await WebAssembly.instantiate(wasmBytes, {});
+  if (instance.exports._initialize) {
+    instance.exports._initialize();
+  }
+  return instance;
+}
+
+function writeName(exports, mem, name) {
+  const nameBytes = textEncoder.encode(name);
+  if (nameBytes.length + 1 > exports.mk_name_cap()) {
+    throw new Error(`Path too long: ${name}`);
+  }
+  mem.set(nameBytes, exports.mk_name_buf());
+  mem[exports.mk_name_buf() + nameBytes.length] = 0;
+}
+
+/**
+ * Build a littlefs image containing `files` ([{ name, data }]; names may
+ * contain '/' — parent directories are created automatically) for a
+ * partition of `partitionSize` bytes. Returns the full-partition image as a
+ * Uint8Array; unwritten blocks read 0xFF, i.e. erased flash.
+ */
+async function buildLittlefsImage(files, partitionSize, options = {}) {
+  const { wasmBytes, ...geometryOverrides } = options;
+  const geometry = { ...DEFAULT_GEOMETRY, ...geometryOverrides };
+
+  const instance = await instantiate(wasmBytes);
+  const exports = instance.exports;
+  const mem = () => {
+    return new Uint8Array(exports.memory.buffer);
+  };
+
+  const blockCount = Math.floor(partitionSize / geometry.blockSize);
+  let rc = exports.mk_create(
+    geometry.blockSize,
+    blockCount,
+    geometry.readSize,
+    geometry.progSize,
+    geometry.cacheSize,
+    geometry.lookaheadSize
+  );
+  if (rc !== 0) {
+    throw new Error(`littlefs format failed: ${rc}`);
+  }
+
+  const knownDirs = new Set();
+  for (const { name, data } of files) {
+    // Create parent directories, outermost first.
+    const parts = name.split("/").filter((p) => {
+      return p.length > 0;
+    });
+    for (let i = 1; i < parts.length; i++) {
+      const dir = parts.slice(0, i).join("/");
+      if (knownDirs.has(dir)) {
+        continue;
       }
-      if (!globalThis.customElements || !('serial' in navigator || 'usb' in navigator)) {
-        feedback(status, 'USB installation needs a supported browser such as desktop Chrome or Edge.');
-        return;
+      writeName(exports, mem(), dir);
+      rc = exports.mk_mkdir();
+      if (rc !== 0 && rc !== -17 /* LFS_ERR_EXIST */) {
+        throw new Error(`littlefs mkdir failed for ${dir}: ${rc}`);
       }
-
-      const primary = 'https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/install-button.js';
-      const backup = 'https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module';
-      const manifestUrl = new URL(installer.getAttribute('manifest'), document.baseURI);
-      let attempts = 0;
-      let pending = false;
-
-      function loadInstallButton(moduleUrl) {
-        if (customElements.get('esp-web-install-button')) return Promise.resolve();
-        return new Promise((resolve, reject) => {
-          const url = new URL(moduleUrl);
-          if (attempts > 1) url.searchParams.set('retry', String(attempts));
-          const script = document.createElement('script');
-          const timeout = setTimeout(finish, 12000);
-          function finish() {
-            clearTimeout(timeout);
-            script.onload = script.onerror = null;
-            script.remove();
-            if (customElements.get('esp-web-install-button')) resolve();
-            else reject(new Error('Could not load the USB installer. Check your internet connection and retry.'));
-          }
-          script.type = 'module';
-          script.src = url.href;
-          script.onload = finish;
-          script.onerror = finish;
-          document.head.append(script);
-        });
-      }
-
-      async function loadManifest() {
-        const response = await fetch(manifestUrl, {cache: 'no-store', signal: AbortSignal.timeout(12000)});
-        if (!response.ok) throw new Error('The firmware manifest is unavailable. Retry in a moment.');
-        const manifest = await response.json();
-        if (manifest?.version !== '1.2.0' || manifest?.new_install_prompt_erase !== true || manifest.builds?.length !== 1 ||
-            manifest.builds[0].chipFamily !== 'ESP32-C3' || !manifest.builds[0].parts?.length) {
-          throw new Error('The firmware manifest is missing the ESP32-C3 build or the erase choice.');
-        }
-      }
-
-      async function prepareInstaller() {
-        if (pending) return;
-        pending = true;
-        attempts += 1;
-        retry.hidden = true;
-        feedback(status, 'Loading the USB installer…');
-        try {
-          await loadManifest();
-          await loadInstallButton(primary).catch(() => loadInstallButton(backup));
-          if (!installer.hasAttribute('install-supported')) {
-            feedback(status, 'This browser does not allow USB installation. Try desktop Chrome or Edge.');
-            return;
-          }
-          installer.hidden = false;
-          feedback(status, 'Ready. Connect your board and select its serial port.');
-        } catch (error) {
-          retry.hidden = false;
-          feedback(status, error.message || 'Could not prepare the USB installer. Try again.', true);
-        } finally {
-          pending = false;
-        }
-      }
-
-      retry.addEventListener('click', prepareInstaller);
-      prepareInstaller();
+      knownDirs.add(dir);
     }
+
+    if (data.length > exports.mk_file_cap()) {
+      throw new Error(`${name} is ${data.length} bytes; mklfs caps files at ${exports.mk_file_cap()}`);
+    }
+    writeName(exports, mem(), name);
+    mem().set(data, exports.mk_file_buf());
+
+    rc = exports.mk_add_file(data.length);
+    if (rc !== 0) {
+      throw new Error(`littlefs write failed for ${name}: ${rc}`);
+    }
+  }
+
+  rc = exports.mk_finish();
+  if (rc !== 0) {
+    throw new Error(`littlefs unmount failed: ${rc}`);
+  }
+
+  const imagePtr = exports.mk_image_ptr();
+  return mem().slice(imagePtr, imagePtr + blockCount * geometry.blockSize);
+}
+
+/**
+ * Mount an existing littlefs image for reading. The image length must be a
+ * multiple of the block size; geometry must match whatever built the image.
+ * Returns { list, readFile } — `list()` walks the whole tree and returns
+ * [{ path, type: "file"|"dir", size }], `readFile(path)` returns the bytes.
+ */
+async function openLittlefsImage(image, options = {}) {
+  const { wasmBytes, ...geometryOverrides } = options;
+  const geometry = { ...DEFAULT_GEOMETRY, ...geometryOverrides };
+  if (image.length === 0 || image.length % geometry.blockSize !== 0) {
+    throw new Error(`Image length ${image.length} is not a multiple of block size ${geometry.blockSize}`);
+  }
+
+  const instance = await instantiate(wasmBytes);
+  const exports = instance.exports;
+  const mem = () => {
+    return new Uint8Array(exports.memory.buffer);
+  };
+
+  mem().set(image, exports.mk_image_ptr());
+  const rc = exports.mk_mount(
+    geometry.blockSize,
+    image.length / geometry.blockSize,
+    geometry.readSize,
+    geometry.progSize,
+    geometry.cacheSize,
+    geometry.lookaheadSize
+  );
+  if (rc !== 0) {
+    throw new Error(`littlefs mount failed: ${rc} (wrong geometry, or not a littlefs image)`);
+  }
+
+  const textDecoder = new TextDecoder();
+
+  function readName(memory) {
+    const base = exports.mk_name_buf();
+    let end = base;
+    while (memory[end] !== 0) {
+      end++;
+    }
+    return textDecoder.decode(memory.subarray(base, end));
+  }
+
+  // A single directory handle exists on the wasm side, so the walk reads
+  // each directory completely before descending.
+  function listDir(dirPath) {
+    writeName(exports, mem(), dirPath === "" ? "/" : dirPath);
+    let rc = exports.mk_dir_open();
+    if (rc !== 0) {
+      throw new Error(`littlefs opendir failed for ${dirPath || "/"}: ${rc}`);
+    }
+
+    const entries = [];
+    while ((rc = exports.mk_dir_next()) > 0) {
+      const name = readName(mem());
+      entries.push({
+        path: dirPath === "" ? name : `${dirPath}/${name}`,
+        type: rc === 2 ? "dir" : "file",
+        size: rc === 2 ? 0 : exports.mk_entry_size(),
+      });
+    }
+    exports.mk_dir_close();
+    if (rc < 0) {
+      throw new Error(`littlefs readdir failed in ${dirPath || "/"}: ${rc}`);
+    }
+    return entries;
+  }
+
+  function list() {
+    const all = [];
+    const queue = [""];
+    while (queue.length > 0) {
+      const dir = queue.shift();
+      for (const entry of listDir(dir)) {
+        all.push(entry);
+        if (entry.type === "dir") {
+          queue.push(entry.path);
+        }
+      }
+    }
+    return all;
+  }
+
+  function readFile(path) {
+    writeName(exports, mem(), path);
+    const size = exports.mk_read_file();
+    if (size < 0) {
+      throw new Error(`littlefs read failed for ${path}: ${size}`);
+    }
+    return mem().slice(exports.mk_file_buf(), exports.mk_file_buf() + size);
+  }
+
+  return { list, readFile };
+}
+
+const wasmBytes = Uint8Array.from(atob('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IgVFIAUgBEH/AXFGcg0BIAJBAmoiAUEDcUUEQCABIQIMAQsgAS0AACIFRSAFIARB/wFxRnINASACQQNqIgFBA3FFBEAgASECDAELIAEtAAAiBUUgBSAEQf8BcUZyDQEgAkEEaiECCwJAQYCChAggAigCACIBayABckGAgYKEeHFBgIGChHhHDQAgBkGBgoQIbCEGA0BBgIKECCABIAZzIgFrIAFyQYCBgoR4cUGAgYKEeEcNASACKAIEIQEgAkEEaiECIAFBgIKECCABa3JBgIGChHhxQYCBgoR4Rg0ACwsgAkEBayEBA0AgAUEBaiIBLQAAIgJFDQEgAiAEQf8BcUcNAAsLIAELIQIMAQsgA0EYakIANwMAIANBEGpCADcDACADQgA3AwggA0IANwMAQYoIIQIDQCADIAFBA3ZBHHFqIgQgBCgCAEEBIAF0cjYCACACLQAAIQEgAkEBaiECIAENAAsgACICLQAAIgFFDQADQCADIAFBA3ZBHHFqKAIAIAF2QQFxDQEgAi0AASEBIAJBAWohAiABDQALCyADQSBqJAAgAiAAawvFAQEDfwJAAkAgACIBQQNxRQ0AIAEtAABFBEBBAA8LIABBAWoiAUEDcUUNACABLQAARQ0BIABBAmoiAUEDcUUNACABLQAARQ0BIABBA2oiAUEDcUUNACABLQAARQ0BIABBBGoiAUEDcQ0BCyABQQRrIQIgAUEFayEBA0AgAUEEaiEBQYCChAggAkEEaiICKAIAIgNrIANyQYCBgoR4cUGAgYKEeEYNAAsDQCABQQFqIQEgAi0AACACQQFqIQINAAsLIAEgAGsL2QEBBH8jAEEgayIDQRhqQgA3AwAgA0EQakIANwMAIANCADcDCCADQgA3AwBBiQgtAAAiAkUEQEEADwtBiggtAAAEQEGKCCEBA0AgAyACQQN2QRxxaiIEIAQoAgBBASACdHI2AgAgAS0AACECIAFBAWohASACDQALIAAiAS0AACICBEADQCADIAJBA3ZBHHFqKAIAIAJ2QQFxRQRAIAEgAGsPCyABLQABIQIgAUEBaiEBIAINAAsLIAEgAGsPCwNAIAAgAWogAUEBaiEBLQAAIAJGDQALIAFBAWsLC4ABBABBgAgLFGxpdHRsZWZzAC8ALi4AAACgBoABAEGzCAsWAQAAAAABAAAA//////////8BAAAAAQBB6AgLAQEAQfQICzxkELcdyCBuO6ww2SaQQdx29FFra1hhsk08cQVQIIO47USTD/Doo9bWjLNhy7DCZJvU0tOGeOIKoBzyvb0AZw90YXJnZXRfZmVhdHVyZXMGKw9tdXRhYmxlLWdsb2JhbHMrC2J1bGstbWVtb3J5KwhzaWduLWV4dCsPcmVmZXJlbmNlLXR5cGVzKwptdWx0aXZhbHVlKw9idWxrLW1lbW9yeS1vcHQ='), c => c.charCodeAt(0));
+const options = {wasmBytes, readSize:256, progSize:256};
+return {
+  build:(files,size) => buildLittlefsImage(files,size,options),
+  open:image => openLittlefsImage(image,options)
+};
+})();
+// Rebuild the C3's 0x210000 LittleFS partition in memory. Clip bytes remain
+// in their normal writable library. Boot consumes provision.bin exactly once.
+function encodeProvisionRecord(setup, options = {}) {
+  const {preferences:s,hardware:h,behavior:b,playlist,intro,clips} = setup;
+  const encoder = new TextEncoder();
+  const check = (ok,message) => { if (!ok) throw new Error(message); };
+  const within = (value,low,high) => Number.isInteger(value) && value >= low && value <= high;
+  check(setup.format === 'mochi-studio-transfer-1' && s && h && b && Array.isArray(playlist) &&
+    Array.isArray(clips) && clips.length <= 96, 'Check your setup and select up to 96 GIFs.');
+  const ids = new Set(clips.map(c => c.id));
+  check(ids.size === clips.length && clips.every(c => typeof c.id === 'string' && /^[a-z0-9-]{1,32}$/.test(c.id)),
+    'A GIF has an invalid or duplicate ID.');
+  check(new Set(playlist).size === playlist.length && playlist.every(id => ids.has(id)) &&
+    (!intro || ids.has(intro)) && (!b.defaultClip || ids.has(b.defaultClip)),
+    'Choose available GIFs for the playlist, startup and default.');
+  for (const action of [b.singleTouch,b.doubleTouch,b.longTouch]) {
+    check(['none','clock','next'].includes(action) || (action?.startsWith('clip:') && ids.has(action.slice(5))),
+      'Choose available touch actions and GIFs.');
+  }
+  const zone = options.timezone || s.timezone;
+  check(['UTC','Asia/Kolkata','Asia/Calcutta','America/New_York','America/Los_Angeles','Europe/London',
+    'Europe/Berlin','Asia/Tokyo','Australia/Sydney'].includes(zone), 'Choose a supported time zone.');
+  check(['cycle','clock','animation'].includes(s.view) && ['drift','ripple','orbit','library'].includes(s.animation)
+    && ['calm','normal','fast'].includes(s.pace) && ['off','chime','pulse'].includes(s.sound),
+    'Choose valid playback and sound settings.');
+  check(['digital','compact','split','rotate'].includes(b.clockFace) && within(b.animationSeconds,3,90)
+    && within(b.clockSeconds,2,30) && within(b.speedPercent,25,250) && within(b.clipDelaySeconds,0,30),
+    'Check your clock style, GIF speed and timing.');
+  check(['ssd1306-64','ssd1306-32','sh1106-64','off'].includes(h.display) && [60,61].includes(h.address),
+    'Choose an OLED model and I²C address.');
+  const pins = h.display === 'off' ? [] : [h.sda,h.scl];
+  if (h.buzzerEnabled) pins.push(h.buzzer);
+  if (h.touchEnabled) pins.push(h.touch);
+  check(pins.every(n => within(n,0,21) && (n < 12 || n > 19)) && pins.length === new Set(pins).size,
+    'Use distinct ESP32-C3 pins for each active signal. GPIO 12–19 are reserved for flash and USB.');
+  check([h.flip,h.buzzerEnabled,h.touchEnabled,h.touchActiveHigh,b.timeGreeting,b.invertGif,options.bleEnabled ?? true]
+    .every(value => [0,1,false,true].includes(value)), 'Check Bluetooth, sensor and display toggles.');
+  const ssid = options.ssid ?? '';
+  const password = options.password ?? '';
+  check(!password || (ssid && (/^[ -~]{8,63}$/.test(password) || /^[a-fA-F0-9]{64}$/.test(password))),
+    'Provide the network name and an 8–63 character password or a 64-digit hexadecimal key. Leave the password blank for an open network.');
+  const stamp = options.epoch ?? Math.floor(Date.now() / 1000);
+  check(within(stamp,1704067200,4102444799), 'Check this computer’s clock before flashing.');
+  const fields = [s.name,s.greeting,zone,s.view,s.animation,s.pace,s.sound,h.display,b.clockFace,b.defaultClip,
+    b.singleTouch,b.doubleTouch,b.longTouch,intro,playlist.join(','),ssid,password];
+  const limits = [20,42,23,9,7,6,5,15,9,32,37,37,37,32,3167,32,64];
+  check(s.greeting?.trim() && fields.every((field,i) => typeof field === 'string' && encoder.encode(field).length <= limits[i]
+    && (i === 15 ? !/[\x00-\x1f\x7f]/.test(field) : !/[^ -~]/.test(field))),
+    'Check the name, greeting and network. Use basic characters for the OLED and up to 32 UTF-8 bytes for the network name.');
+  const strings = encoder.encode(fields.join('\0') + '\0');
+  const bytes = new Uint8Array(28 + strings.length);
+  const view = new DataView(bytes.buffer);
+  bytes.set(encoder.encode('MCP1'));
+  view.setUint32(8,stamp,true);
+  bytes.set([options.bleEnabled ?? true,h.sda,h.scl,h.address,h.flip,h.buzzerEnabled,h.buzzer,h.touchEnabled,
+    h.touch,h.touchActiveHigh,b.timeGreeting,b.animationSeconds,b.clockSeconds,b.speedPercent,b.clipDelaySeconds,b.invertGif],12);
+  bytes.set(strings,28);
+  let crc = 0xffffffff;
+  for (const value of bytes.subarray(8)) {
+    crc ^= value;
+    for (let bit = 0; bit < 8; ++bit) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+  }
+  view.setUint32(4,(~crc) >>> 0,true);
+  return bytes;
+}
+
+async function buildProvisionImage(setup, options = {}) {
+  const size = 0x1e0000;
+  const files = [{name:'provision.bin',data:encodeProvisionRecord(setup,options)}];
+  let payload = files[0].data.length;
+  const spaceError = 'These GIFs and settings do not fit the 4 MB C3. Remove a few GIFs and review again.';
+  for (const clip of setup.clips) {
+    if (typeof clip.data !== 'string' || !clip.data || clip.data.length > 524288) throw new Error('Invalid or oversized GIF.');
+    const data = Uint8Array.from(atob(clip.data), c => c.charCodeAt(0));
+    readMochiClip(data.buffer);
+    payload += data.length;
+    if (payload >= size) throw new Error(spaceError);
+    files.push({name:'mochi/' + clip.id + '.mch',data});
+  }
+  try {
+    const image = await studioLittleFS.build(files,size);
+    if (image.byteLength !== size) throw new Error('Unexpected filesystem size. Flash canceled.');
+    const verify = await studioLittleFS.open(image);
+    for (const file of files) {
+      const actual = verify.readFile(file.name);
+      if (actual.length !== file.data.length || actual.some((n,i) => n !== file.data[i])) {
+        throw new Error('Filesystem verification failed. Flash canceled.');
+      }
+    }
+    return image;
+  } catch (error) {
+    if (String(error.message).includes('-28')) throw new Error(spaceError);
+    throw error;
+  }
+}
+// Espressif's standalone ES module, pinned to the npm package bytes. Verify
+// before executing any code that can access the chosen USB device.
+let mochiFlashSdk;
+async function loadC3Flasher() {
+  if (mochiFlashSdk) return mochiFlashSdk;
+  const expected = 'd6a4b0b7c9b747a7370cfa976164a962f56332d5faa7c3b45cdb95a2a8b1d456';
+  for (const url of [
+    'https://cdn.jsdelivr.net/npm/esptool-js@0.7.1/bundle.js',
+    'https://unpkg.com/esptool-js@0.7.1/bundle.js'
+  ]) {
+    let moduleUrl;
+    try {
+      const response = await fetch(url, {credentials:'omit',signal:AbortSignal.timeout(15000)});
+      if (!response.ok) continue;
+      const bytes = await response.arrayBuffer();
+      const sum = await crypto.subtle.digest('SHA-256',bytes);
+      const hex = Array.from(new Uint8Array(sum), b => b.toString(16).padStart(2,'0')).join('');
+      if (hex !== expected) continue;
+      moduleUrl = URL.createObjectURL(new Blob([bytes], {type:'text/javascript'}));
+      const sdk = await import(moduleUrl);
+      if (sdk.ESPLoader && sdk.Transport) return mochiFlashSdk = sdk;
+    } catch {
+      // Try the second mirror if the first is unavailable.
+    } finally {
+      if (moduleUrl) URL.revokeObjectURL(moduleUrl);
+    }
+  }
+  throw new Error('Could not load the verified USB installer. Check your internet connection and retry in desktop Chrome or Edge.');
+}
+
+// RFC 1321 for the ESP ROM's MD5 readback command. Used only to verify
+// writes. Firmware and browser module authenticity use SHA-256 separately.
+function mochiFlashMd5(bytes) {
+  const shifts = [7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
+  const factors = Int32Array.from({length:64},(_,i) => Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296));
+  const state = new Int32Array([0x67452301,0xefcdab89,0x98badcfe,0x10325476]);
+  const message = new Uint8Array(Math.ceil((bytes.length + 9) / 64) * 64);
+  message.set(bytes);
+  message[bytes.length] = 128;
+  const view = new DataView(message.buffer);
+  view.setUint32(message.length - 8,bytes.length * 8,true); // Images are limited to 4 MiB.
+  for (let block = 0; block < message.length; block += 64) {
+    let [a,b,c,d] = state;
+    for (let i = 0; i < 64; i++) {
+      let f,word;
+      if (i < 16) { f = (b & c) | (~b & d); word = i; }
+      else if (i < 32) { f = (b & d) | (c & ~d); word = (5 * i + 1) & 15; }
+      else if (i < 48) { f = b ^ c ^ d; word = (3 * i + 5) & 15; }
+      else { f = c ^ (b | ~d); word = (7 * i) & 15; }
+      const n = shifts[(i >> 4) * 4 + (i & 3)];
+      const x = (a + f + factors[i] + view.getUint32(block + 4 * word,true)) | 0;
+      const value = (b + ((x << n) | (x >>> (32 - n)))) | 0;
+      a = d; d = c; c = b; b = value;
+    }
+    state[0] += a; state[1] += b; state[2] += c; state[3] += d;
+  }
+  const result = new DataView(new ArrayBuffer(16));
+  state.forEach((word,index) => result.setInt32(index * 4,word,true));
+  return Array.from(new Uint8Array(result.buffer), b => b.toString(16).padStart(2,'0')).join('');
+}
+
+const mochiPortBusy = 'The USB port could not open. Close other Mochi tabs, the Huykhong installer and any serial monitor. Unplug and reconnect the USB data cable, then retry and select the C3 port.';
+let mochiFlashing = false;
+async function flashC3Bundle(port, parts, onProgress = () => {}) {
+  if (mochiFlashing) throw new Error('A USB installation is already in progress.');
+  if (!port || port.readable || port.writable) throw new Error(mochiPortBusy);
+  if (!Array.isArray(parts) || !parts.length) throw new Error('Prepare the firmware and settings before flashing.');
+  let end = 0;
+  for (const {address,data} of [...parts].sort((a,b) => a.address - b.address)) {
+    if (!(data instanceof Uint8Array) || !data.length || !Number.isSafeInteger(address) ||
+        address < end || address % 4096 || address + data.length > 0x400000) {
+      throw new Error('Invalid or overlapping flash regions. Prepare the C3 installation again.');
+    }
+    end = Math.ceil((address + data.length) / 4096) * 4096;
+  }
+  mochiFlashing = true;
+  let transport, opened = false, writing = false, verified = false;
+  let resetRequired = false, closeFailed = false;
+  try {
+    onProgress(0,'Loading the verified USB installer…');
+    const {Transport,ESPLoader} = await loadC3Flasher();
+    if (port.readable || port.writable) throw new Error(mochiPortBusy);
+    // Track ownership explicitly. Failed opens must never close someone
+    // else's connection, even if another tab got there during preparation.
+    class SessionTransport extends Transport {
+      async connect(...args) {
+        try { await super.connect(...args); }
+        catch { throw new Error(mochiPortBusy); }
+        opened = true;
+      }
+      async disconnect() {
+        await super.disconnect();
+        opened = false;
+      }
+    }
+    transport = new SessionTransport(port,false);
+    const loader = new ESPLoader({
+      transport,baudrate:115200,romBaudrate:115200,serialOptions:{bufferSize:65536},
+      terminal:{clean(){},write(){},writeLine(){}}
+    });
+    onProgress(2,'Connecting to the ESP32-C3 bootloader…');
+    try { await loader.detectChip('default_reset',5); }
+    catch (error) {
+      if (error.message === mochiPortBusy) throw error;
+      throw new Error('Could not sync with the C3. Hold BOOT, tap RESET, then release BOOT. Retry and choose the board’s USB port.');
+    }
+    if (loader.chip?.CHIP_NAME !== 'ESP32-C3') throw new Error('This installer requires an ESP32-C3. No flash data was written.');
+    const security = await loader.getSecurityInfo();
+    const encrypted = (security.flashCryptCnt.toString(2).split('1').length - 1) % 2;
+    if (loader.secureDownloadMode || security.parsedFlags.SECURE_BOOT_EN || encrypted) {
+      throw new Error('This C3 uses protected firmware or encrypted flash. No flash data was written.');
+    }
+    onProgress(5,'Checking flash capacity…');
+    if (loader.chip.postConnect) await loader.chip.postConnect(loader);
+    await loader.runStub();
+    if (!loader.IS_STUB) throw new Error('Unable to start the C3 verification loader. Reset the board and try again.');
+    const capacity = await loader.detectFlashSize();
+    if (!capacity || !(loader.flashSizeBytes(capacity) >= 0x400000)) {
+      throw new Error('Could not confirm at least 4 MB of flash on this C3. No flash data was written.');
+    }
+    const offsets = [];
+    let total = 0;
+    for (const part of parts) { offsets.push(total); total += part.data.length; }
+    let hashes = 0;
+    writing = true;
+    await loader.writeFlash({
+      fileArray:parts,flashMode:'keep',flashFreq:'keep',flashSize:'keep',eraseAll:false,compress:true,
+      calculateMD5Hash(bytes) { hashes++; return mochiFlashMd5(bytes); },
+      reportProgress(index,written,size) {
+        const fraction = size ? Math.min(1,written / size) : 0;
+        const progress = (offsets[index] + fraction * parts[index].data.length) / total;
+        const verb = fraction >= 1 ? 'Verifying' : 'Writing';
+        onProgress(8 + Math.floor(88 * progress),verb + ' part ' + (index + 1) + ' of ' + parts.length + '… Keep USB connected.');
+      }
+    });
+    if (hashes !== parts.length) throw new Error('A flash segment could not be verified.');
+    verified = true;
+    onProgress(98,'All parts verified. Restarting Mochi…');
+    try { await loader.after('hard_reset'); }
+    catch { resetRequired = true; }
+  } catch (error) {
+    if (writing && !verified) {
+      throw new Error('Installation incomplete. ' + error.message + ' Keep the board connected and retry the complete installation.');
+    }
+    throw error;
+  } finally {
+    if (transport && opened) {
+      try { await transport.disconnect(); }
+      catch { closeFailed = true; }
+    }
+    mochiFlashing = false;
+  }
+  const message = resetRequired || closeFailed
+    ? 'All parts verified. Unplug and reconnect the C3 to start Mochi.'
+    : 'Installation verified. Mochi is restarting.';
+  onProgress(100,message);
+  return message;
+}
+// The published C3 build uses the no_ota 4 MiB partition map. The gap
+// 0x9000..0xdfff belongs to NVS. Leave it untouched when updating Studio.
+const studioRelease = {"file":"mochi-studio-c3-4mb-v1.3.0.bin","sha256":"fcfc6e7ae81c296740438a6fa47f5af90c2c17154cb5fc911507bbd2c79ddb6c"};
+
+async function fetchStudioFirmware() {
+  const {file,sha256} = studioRelease;
+  const response = await fetch(new URL('./firmware/' + file, document.baseURI),
+    {credentials:'omit',signal:AbortSignal.timeout(45000)});
+  if (!response.ok) throw new Error('The C3 firmware is unavailable. Refresh Studio and retry.');
+  const app = new Uint8Array(await response.arrayBuffer());
+  const digest = await crypto.subtle.digest('SHA-256',app);
+  const hash = Array.from(new Uint8Array(digest),v => v.toString(16).padStart(2,'0')).join('');
+  if (hash !== sha256 || app.length <= 0x10000 || app.length > 0x210000 ||
+      app[0] !== 0xe9 || app[0x10000] !== 0xe9 || app[0x1000c] !== 5) {
+    throw new Error('The firmware did not match the verified ESP32-C3 build. Refresh Studio before retrying.');
+  }
+  return app;
+}
+
+async function prepareInstallation(report) {
+  const opts = installOptions();
+  const profile = currentSettings();
+  const intro = byId('clipIntro').value;
+  const behavior = currentBehaviorSettings();
+  const hardware = currentHardwareSettings();
+  const selected = selectedTransferIds();
+  if (profile.view !== 'clock' && profile.animation === 'library' && !selected.length) {
+    throw new Error('Select a GIF in the gallery for the animation loop.');
+  }
+  if (!library.available || libraryBusy) throw new Error('Wait for the GIF library to finish loading.');
+  if (!profile.greeting.trim()) throw new Error('Enter the startup message first.');
+  if (profile.animation === 'library' && behavior.defaultClip && !selected.includes(behavior.defaultClip)) {
+    throw new Error('Include the first GIF in your selection or choose Library order in Playback.');
+  }
+  const contents = await createTransferBlob((done,total,name) => report(Math.floor(12*done/Math.max(1,total)),
+      'Preparing ' + name + ' · GIF ' + (done + 1) + ' of ' + total));
+  const setup = JSON.parse(await contents.text());
+  setup.preferences = profile;
+  setup.hardware = hardware;
+  setup.behavior = behavior;
+  setup.intro = intro;
+  report(13,'Checking firmware and settings…');
+  const app = await fetchStudioFirmware();
+  const image = await buildProvisionImage(setup,{...opts,epoch:Math.floor(Date.now()/1000)});
+  const parts = [{address:0,data:app.slice(0,0x9000)},{address:0xe000,data:app.slice(0xe000)},
+    {address:0x210000,data:image}];
+  return {parts, count:setup.clips.length};
+}
+
+function installOptions() {
+  const useWifi = byId('installWifi').value === 'new';
+  return {bleEnabled:byId('installBluetooth').value === '1',
+    ssid: useWifi ? byId('installSsid').value : '',password:useWifi ? byId('installPassword').value : ''};
+}
+
+function initializeMochiFlasher() {
+  const panel = byId('flasherPanel');
+  if (!panel) return;
+  const status = byId('flasherStatus');
+  const progress = byId('installProgress');
+  const flash = byId('flashEverything');
+  const dry = byId('checkSetup');
+  const confirm = byId('confirmInstall');
+  const usb = byId('sendUsbPlaylist');
+  const ready = isSecureContext && location.protocol !== 'file:';
+  const supported = !!(ready && navigator.serial?.requestPort);
+  const net = byId('installNetwork');
+  let busy = false;
+  function updateActions() {
+    flash.disabled = !supported || busy || !confirm.checked || Boolean(usb?.dataset.busy);
+    dry.disabled = !ready || busy;
+  }
+  function renderReview() {
+    const prefs = currentSettings(), hw = currentHardwareSettings(), b = currentBehaviorSettings();
+    const clips = new Map(library.clips.map(clip=>[clip.id,clip.name]));
+    const ids = selectedTransferIds();
+    const intro = byId('clipIntro').value;
+    const actions = [b.singleTouch,b.doubleTouch,b.longTouch].map(a => a.startsWith('clip:') ?
+      clips.get(a.slice(5)) || 'Unavailable GIF' : {none:'Off',next:'Next',clock:'Clock'}[a]);
+    const hello = b.timeGreeting ? 'Local greeting' : 'Hi';
+    const greeting = hello + (prefs.name ? ' ' + prefs.name + ',' : '!') + ' ' + prefs.greeting;
+    const start = clips.get(intro) || 'Greeting only';
+    const phrase = b.clockSeconds + 's clock';
+    const loop = b.animationSeconds + 's ' + (prefs.animation === 'library' ? 'GIFs' : prefs.animation);
+    const cycle = prefs.view === 'cycle' ? phrase + ' → ' + loop : prefs.view === 'clock' ? 'Clock only' : 'Animation only';
+    byId('reviewIntro').textContent = start;
+    byId('reviewMessage').textContent = greeting;
+    byId('reviewCycle').textContent = cycle + ' · ' + prefs.timezone + ' · ' + b.clockFace;
+    byId('reviewSound').textContent = (hw.buzzerEnabled ? prefs.sound : 'Muted') + ' · ' +
+      (hw.touchEnabled ? 'Tap / double / hold: ' + actions.join(' / ') : 'Touch off');
+    byId('reviewWiring').textContent = [hw.display === 'off' ? 'Display off' :
+      hw.display.toUpperCase() + ' · SDA ' + hw.sda + ' / SCL ' + hw.scl + (hw.flip ? ' · flipped' : ''),
+      hw.buzzerEnabled ? 'Buzzer ' + hw.buzzer : '', hw.touchEnabled ? 'Touch ' + hw.touch : ''].filter(Boolean).join(' · ');
+    byId('reviewPlaylist').textContent = ids.length + ' selected GIFs · ' + b.speedPercent + '% speed · ' + b.clipDelaySeconds + 's gap';
+    byId('reviewNames').textContent = ids.map(id=>clips.get(id)).join(' · ') || 'No GIFs in this loop.';
+    byId('flowCaption').textContent = start + '  ›  Greeting  ›  ' + cycle;
+    byId('quickCount').textContent = ids.length + (ids.length === 1 ? ' GIF' : ' GIFs');
+    updateActions();
+  }
+
+  // Move the existing controls into the setup panel, retaining their original
+  // form owners. This makes the preview, export and flash use the same values.
+  const guide = byId('guidePanel');
+  guide.querySelector('h2').textContent = 'Startup sequence';
+  guide.querySelector('.subtitle').textContent = 'Choose what plays when you power on your Mochi.';
+  const route = guide.querySelector('.setup-route');
+  const grid = document.createElement('div');
+  grid.className = 'field-grid boot-fields';
+  route.before(grid);
+  for (const [id,form] of [['name',settingsForm],['greeting',settingsForm],['timeGreeting',behaviorForm]]) {
+    const field = byId(id);
+    field.setAttribute('form',form.id);
+    grid.append(field.closest('.field'));
+    field.addEventListener('input', () => form.dispatchEvent(new Event('input')));
+  }
+  const introForm = byId('clipStartupForm');
+  byId('saveIntro').hidden = true;
+  grid.append(introForm);
+  byId('clipIntro').addEventListener('change', () => {
+    library.intro = byId('clipIntro').value;
+    if (!libraryBusy) introForm.requestSubmit();
+    renderReview();
+  });
+  const timeline = document.createElement('p');
+  timeline.id = 'flowCaption';
+  route.before(timeline);
+  route.innerHTML = '<a href="#gallery">Choose GIFs</a><a href="#settingsPanel">Clock &amp; playback</a><a href="#hardwarePanel">Hardware</a><a href="#flasherPanel">Review &amp; flash →</a>';
+  const quick = document.createElement('a');
+  quick.className = 'flash-jump';
+  quick.href = '#flasherPanel';
+  quick.innerHTML = '<span>Review &amp; flash →</span><span id="quickCount"></span>';
+  document.querySelector('.preview-footer').append(quick);
+  // Keep optional updates together without making them part of first install.
+  const tools = byId('transferTools');
+  const extra = document.createElement('details');
+  extra.className = 'clip-sources';
+  extra.innerHTML = '<summary>Update an existing Studio installation</summary>';
+  tools.before(extra);
+  extra.append(tools);
+  byId('transferExport').querySelector('h3').textContent = 'Playlist updates and setup export';
+  function openOptional() { if (location.hash === '#transferTools') extra.open = true; }
+  window.addEventListener('hashchange',openOptional);
+  openOptional();
+  if (byId('gallery')) byId('gallery').after(byId('settingsPanel'),byId('hardwarePanel'),panel);
+  byId('networkIntro').textContent = 'Choose a network under Review & flash or use your Mochi’s setup Wi-Fi later.';
+  byId('installWifi').addEventListener('change', () => {
+    const on = byId('installWifi').value === 'new';
+    byId('networkFields').hidden = !on;
+    byId('installSsid').disabled = byId('installPassword').disabled = !on;
+    if (!on) byId('installPassword').value = '';
+    byId('networkPrivacy').textContent = on ?
+      'Network details go directly from this browser to the C3 over USB. They are excluded from setup exports and browser storage.' :
+      'Wi-Fi is optional. Connect the Android remote to sync the clock after power loss.';
+  });
+  net.addEventListener('submit', event=>event.preventDefault());
+  document.addEventListener('input',event=>{
+    if (event.target !== confirm && !busy) confirm.checked = false;
+    renderReview();
+  });
+  document.addEventListener('change',renderReview);
+  document.addEventListener('studio-selection',()=>{ if (!busy) confirm.checked = false; renderReview(); });
+  document.addEventListener('studio-ready',()=>{
+    renderReview();
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  });
+  confirm.addEventListener('change',updateActions);
+  window.addEventListener('hashchange',renderReview);
+  document.addEventListener('studio-usb',updateActions);
+  if (!ready) byId('flasherHosted').hidden = false;
+  feedback(status, !ready ? 'Use the hosted website to flash your board.' : supported ?
+    'Ready to review. Check setup only tests your selection without touching USB.' :
+    'Flash from desktop Chrome or Edge over USB. This browser can still check your setup.');
+  renderReview();
+
+  function report(value,message) {
+    progress.hidden = false;
+    progress.value = value;
+    feedback(status,message);
+  }
+  const keepPage = e => { e.preventDefault(); e.returnValue = ''; };
+  async function install(write) {
+    if (busy || (write && (!confirm.checked || flash.disabled))) return;
+    for (const form of [settingsForm,behaviorForm,hardwareForm,net]) {
+      if (!form.reportValidity()) { feedback(status,'Check the highlighted field and try again.',true); return; }
+    }
+    if (usb?.dataset.busy) return feedback(status,'Finish or cancel the playlist transfer first.',true);
+    let bundle;
+    const disabled = usb?.disabled;
+    const otherSections = [...document.querySelectorAll('main > .preview, .column > section')].filter(s=>s!==panel);
+    try {
+      busy = true;
+      updateActions();
+      confirm.disabled = true;
+      if (usb) usb.disabled = true;
+      net.inert = true;
+      for (const section of otherSections) section.inert = true;
+      window.addEventListener('beforeunload',keepPage);
+      report(0,write ? 'Choose the Espressif USB serial port.' : 'Checking your setup without opening USB…');
+      const port = write ? await navigator.serial.requestPort() : null;
+      if (port && (port.readable || port.writable)) throw new Error(mochiPortBusy);
+      if (write) await loadC3Flasher();
+      bundle = await prepareInstallation(report);
+      if (!write) {
+        report(100,'Setup verified. Firmware, settings and ' + bundle.count + ' GIFs fit this C3 build. No USB connection was opened.');
+        return;
+      }
+      const message = await flashC3Bundle(port,bundle.parts,(n,msg)=>report(15 + Math.floor(n * 0.85),msg));
+      report(100,message + ' Open Phone on Android to sync the clock.');
+      confirm.checked = false;
+      byId('installPassword').value = '';
+      byId('portHelp').open = false;
+    } catch (error) {
+      progress.hidden = true;
+      const message = error.name === 'NotFoundError' ? 'No port selected. Choose your C3 to begin.' : error.message;
+      feedback(status,message || 'Setup failed. Check your connection and retry.',true);
+      if (/port|bootloader|USB cable/i.test(message)) byId('portHelp').open = true;
+    } finally {
+      if (bundle) bundle.parts.at(-1).data.fill(0);
+      window.removeEventListener('beforeunload',keepPage);
+      for (const section of otherSections) section.inert = false;
+      net.inert = false;
+      confirm.disabled = false;
+      if (usb) usb.disabled = disabled;
+      busy = false;
+      updateActions();
+    }
+  }
+  flash.addEventListener('click',()=>install(true));
+  dry.addEventListener('click',()=>install(false));
+}
         function createOnlineGallery(entries) {
       const pageSize = 6;
       const index = new Map(entries.map(entry => [entry.id, entry]));
@@ -3167,7 +3933,7 @@
       function save() {
         const selected = entries.filter(({id}) => !transferExclusions.has(id)).map(({id}) => id);
         try { localStorage.setItem('mochi-source-choices-v2', JSON.stringify({hidden:[...hidden],selected})); } catch {}
-        byId('gallerySelection').textContent = selected.length + ' source GIFs selected. USB also sends your startup GIF. Download setup includes gesture settings.';
+        byId('gallerySelection').textContent = selected.length + ' source GIFs selected. The full install also includes startup and gesture GIFs.';
         const needed = new Set(selectedTransferIds());
         if (library.intro) needed.add(library.intro);
         let blocks = 0;
@@ -3179,7 +3945,7 @@
           else unknown++;
         }
         const estimate = (blocks / 256).toFixed(2);
-        byId('galleryStorage').textContent = 'USB playlist estimate · ' + (unknown ? 'at least ' : '') + estimate
+        byId('galleryStorage').textContent = 'GIF storage estimate · ' + (unknown ? 'at least ' : '') + estimate
           + ' MiB of 1.88 MiB on a clean board. '
           + (blocks > 445 ? 'Space is tight. Remove unused clips or select fewer GIFs.' : 'Existing clips and filesystem data also use space.');
         byId('galleryPangust').textContent = 'Only Pangust (' + visible().filter(clip => clip.source === 'Pangust').length + ')';
@@ -3604,6 +4370,8 @@ function initializeUsbPlaylist() {
     if (!selectedTransferIds().length) return feedback(status, 'Select one or more GIFs first.', true);
     const controller = new AbortController();
     send.disabled = true;
+    send.dataset.busy = '1';
+    document.dispatchEvent(new Event('studio-usb'));
     let port;
     let opened = false;
     try {
@@ -3634,13 +4402,15 @@ function initializeUsbPlaylist() {
       cancel.onclick = null;
       progress.hidden = cancel.hidden = true;
       send.disabled = false;
+      delete send.dataset.busy;
+      document.dispatchEvent(new Event('studio-usb'));
     }
   });
 }
 
     initializeMochiFlasher();
     initializeUsbPlaylist();
-    start();
+    start().then(() => document.dispatchEvent(new Event('studio-ready')));
   </script>
 </body>
 </html>

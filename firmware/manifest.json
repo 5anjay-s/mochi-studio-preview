@@ -1,6 +1,6 @@
 {
   "name": "Mochi Studio for ESP32-C3 (4 MB)",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "new_install_prompt_erase": true,
   "new_install_improv_wait_time": 0,
   "builds": [
@@ -8,7 +8,7 @@
       "chipFamily": "ESP32-C3",
       "parts": [
         {
-          "path": "mochi-studio-c3-4mb-v1.2.0.bin",
+          "path": "mochi-studio-c3-4mb-v1.3.0.bin",
           "offset": 0
         }
       ]

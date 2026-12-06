@@ -1,1 +1,1 @@
-ea9efd190b4954228bb51da4a628b876b247269d32d721eb3fc9c70d05121437  mochi-studio-c3-4mb-v1.2.0.bin
+fcfc6e7ae81c296740438a6fa47f5af90c2c17154cb5fc911507bbd2c79ddb6c  mochi-studio-c3-4mb-v1.3.0.bin
