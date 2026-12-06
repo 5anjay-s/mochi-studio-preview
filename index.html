@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-mochi-mode="preview" data-mochi-stock-intro="pack-cb34af446cb92c2f4e-10" data-mochi-pack="./animation-pack.mochipack">
+<html lang="en" data-mochi-mode="preview">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -106,6 +106,38 @@
     .clip-sources summary {cursor:pointer;font-weight:650}
     .clip-sources ul {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:6px 12px;list-style:none;margin:10px 0 0;padding:0}
     .clip-sources a {overflow-wrap:anywhere;text-underline-offset:3px}
+    .setup-route {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+    .setup-route a,.primary-link {display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:8px;border:1px solid #3e635f;padding:10px 12px;background:#132c30;color:#a5f8e8;font-weight:650;font-size:.86rem}
+    .setup-route a:hover,.primary-link:hover {background:#224347}
+    .clock-band {display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:15px}
+    .clock-band time {font:600 1.9rem/1 var(--mono);letter-spacing:-.06em;color:var(--accent)}
+    .clock-band .hint {text-align:right;margin:0}
+    .guide-lines {padding-left:20px;color:var(--muted);font-size:.87rem;margin:13px 0 0}
+    .guide-lines li+li {margin-top:10px}
+    .guide-lines strong {color:var(--ink)}
+    .gallery-filter {display:grid;grid-template-columns:1.6fr 1fr;gap:9px}
+    #galleryGrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none;padding:0;margin:15px 0}
+    .source-card {min-width:0;background:#0b141c;overflow:hidden;border:1px solid var(--line);border-radius:10px}
+    .source-card:has(input:checked) {border-color:var(--accent);background:#103130}
+    .source-play {padding:0;display:block;width:100%;background:#020509;border:0;border-radius:0}
+    .source-play img,.source-play small {display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#020509}
+    .source-play span {display:block;padding:7px;line-height:1.25;overflow-wrap:anywhere}
+    .source-card>div {display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:6px;justify-content:space-between}
+    .source-card button:not(.source-play) {padding:3px 6px;font-size:.73rem;min-height:30px}
+    .source-card .transfer-choice {font-size:.74rem;margin:0;gap:4px}
+    .source-card .source-remove {border:0;font-size:1rem!important;background:transparent}
+    #gallerySelection {margin:12px 0 5px}
+    #previewHeading,#transferTools,#clockPanel,#clockFace,#wiringGuide {scroll-margin-top:124px}
+    .preview-specs {justify-content:space-between}
+    .clock-chip {display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+    .clock-chip time {font:650 2.1rem/1 var(--mono);color:var(--accent)}
+    #clockLocalDate {color:var(--ink);font-weight:600}
+    #clockLocalZone {margin:9px 0 13px;font-size:.82rem;overflow-wrap:anywhere;color:var(--muted)}
+    #clockPanel .buttons {margin-top:11px}
+    #clockPanel {border-color:#335c5c}
+    #guidePanel summary {cursor:pointer;color:var(--accent);font-weight:650}
+    @media(min-width:706px) and (max-width:1110px),(max-width:530px) {#galleryGrid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:370px) {#galleryGrid {grid-template-columns:minmax(0,1fr)}}
     button.danger {color:var(--danger)}
     @media(max-width:940px) {
       .bar,.layout {width:calc(100% - 34px)}
@@ -115,11 +147,11 @@
     @media(max-width:705px) {
       .bar,.layout {width:min(550px,calc(100% - 28px))}
       .bar {flex-wrap:wrap;gap:5px 12px;padding:10px 0}
-      .nav-links {order:3;flex-basis:100%;gap:2px}
+      .nav-links {order:3;flex-basis:100%;gap:2px;flex-wrap:nowrap;overflow:auto;white-space:nowrap;scrollbar-width:thin}
       .nav-links a {padding:5px 8px}
       .layout {grid-template-columns:minmax(0,1fr);margin-top:16px}
       .preview {position:static}
-      .card {scroll-margin-top:112px}
+      .card {scroll-margin-top:108px}
     }
     @media(max-width:420px) {
       .card,.preview {padding:15px}
@@ -128,15 +160,18 @@
       .shell {padding:15px 11px 13px}
     }
     @media(prefers-reduced-motion:reduce) {*,*::before,*::after{transition:none!important}}
-  </style>
+  #clipStartupForm,#clipUploadForm{scroll-margin-top:120px}#usbPlaylistProgress{width:100%;accent-color:var(--accent)}.nav-links{scrollbar-width:none}</style>
 </head>
 <body>
   <header>
     <div class="bar">
       <div class="brand"><span class="mark" aria-hidden="true"></span>Mochi Studio</div>
       <nav class="nav-links" aria-label="Studio panels">
+        <a href="#guidePanel">Setup</a>
+        <a href="#gallery">Animations</a>
+        <a href="#clockPanel">Clock</a>
+        <a href="#bleControls">Phone</a>
         <a href="#settingsPanel">Playback</a>
-        <a href="#libraryPanel">Animations</a>
         <a href="#hardwarePanel">Hardware</a>
         <a href="#connectionsPanel">Connections</a>
         <a href="#flasherPanel">Flash ESP</a>
@@ -159,15 +194,137 @@
         <span id="previewResolution">128 × 64</span>
         <span id="previewDisplayBus">I²C · 0x3C</span>
       </div>
+      <div class="clock-band">
+        <time id="sideTime">--:--</time>
+        <div class="hint"><strong id="sideDate">Waiting for sync</strong><br><span id="sideZone"></span></div>
+      </div>
       <div class="preview-footer">
         <p id="previewNote">Reflects changes as you edit.</p>
         <div class="preview-actions">
           <button type="button" id="replay">Preview startup</button>
+          <button type="button" id="previewClockButton">Preview clock</button>
           <button type="button" id="stopClipPreview" hidden>Stop clip preview</button>
         </div>
       </div>
     </section>
     <div class="column">
+      <section class="card" id="guidePanel">
+        <h2>Set up your Mochi</h2>
+        <p class="subtitle">ESP32-C3 · 4 MB flash · 128 × 64 OLED</p>
+        <div class="setup-route">
+          <a href="#gallery">Choose animations</a>
+          <a href="#bleControls">Android remote</a>
+          <a href="#clockPanel">Time and date</a>
+          <a href="#wiringGuide" id="checkWiring">Check wiring</a>
+        </div>
+        <details id="wiringGuide">
+          <summary>Wiring and first connection</summary>
+          <ol class="guide-lines">
+            <li>With power disconnected, connect OLED <strong>SDA → GPIO 8</strong> and <strong>SCL → GPIO 9</strong>. Use 3.3 V and GND for a compatible SSD1306 I²C module. The default address is 0x3C.</li>
+            <li>Connect the passive buzzer module’s signal to <strong>GPIO 2</strong> and the digital touch module’s OUT to <strong>GPIO 4</strong>. Share GND and use 3.3 V logic.</li>
+            <li>Install Studio 1.2 over USB on a computer. Close the installer, choose your GIFs and use Send selected GIFs. To connect your phone, hold touch for <strong>four seconds</strong> to show Wi-Fi credentials and enable Bluetooth.</li>
+            <li>Open Studio in Android Chrome, choose <strong>Phone → Connect Bluetooth</strong>, and select Mochi Studio. The phone sends its clock automatically.</li>
+            <li>For Wi-Fi setup, join the network shown on the OLED. Open <a href="http://192.168.4.1/">192.168.4.1</a> to connect to your 2.4 GHz network and sync after each power cycle.</li>
+          </ol>
+        </details>
+      </section>
+      <section class="card" id="gallery" aria-labelledby="galleryTitle">
+  <div class="library-head">
+    <h2 id="galleryTitle">Mochi animations</h2>
+    <span class="preview-tag" id="galleryCount"></span>
+  </div>
+  <p class="subtitle">Tap an animation to play it. Select the clips to send to your ESP32-C3.</p>
+  <div class="gallery-filter">
+    <input id="gallerySearch" type="search" aria-label="Search animation names" placeholder="Find an animation">
+    <select id="galleryFilter" aria-label="Filter animations">
+      <option value="all">All GIFs</option><option value="Pangust">Pangust</option><option value="Related">Related</option><option value="selected">Selected</option>
+    </select>
+  </div>
+  <ul id="galleryGrid" aria-label="Source GIF previews"></ul>
+  <div class="library-head">
+    <button type="button" id="galleryPrevious">Previous</button>
+    <span id="galleryPage" class="hint" role="status"></span>
+    <button type="button" id="galleryNext">Next</button>
+  </div>
+  <p class="feedback" id="galleryFeedback" role="status"></p>
+  <div class="buttons">
+    <button id="galleryPangust" type="button">Only Pangust</button>
+    <button id="galleryAll" type="button">Select all</button>
+    <button id="galleryNone" type="button">Clear</button>
+    <button id="galleryRestore" type="button" hidden>Restore hidden GIFs</button>
+    <a class="primary-link" href="#transferTools">Review and send</a>
+  </div>
+  <p class="hint" id="gallerySelection"></p>
+  <p class="hint" id="galleryStorage"></p>
+  <p class="hint"><a href="#clipStartupForm">Choose startup GIF</a> · <a href="#clipUploadForm">Add your own GIFs</a></p>
+  <p class="hint">Original files stream from <a href="https://github.com/Pangust-code/Mochi-Robot/tree/master/recursos/gifs" target="_blank" rel="noopener noreferrer">Pangust</a> and <a href="https://github.com/rz7mong/mochi-rzmong/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">Mochi rzmong</a>. Names match or resemble controller entries. Artwork belongs to its creators.</p>
+  <details class="clip-sources" id="archiveAddon">
+    <summary>Add Intro 3, Yelling and optional alternate GIFs</summary>
+    <p class="hint">Download the <a href="https://github.com/rz7mong/mochi-rzmong/releases/download/assets-v1/mochi-themes.zip" target="_blank" rel="noopener noreferrer">Mochi rzmong theme ZIP</a> (20.4 MiB) and choose it below. Studio verifies the ZIP and extracts Intro 3 and Yelling locally.</p>
+    <label><input id="archiveExtras" type="checkbox"> Include 8 alternate animations</label>
+    <p class="hint">Happy, Love, Sleepy, Smile, Revs, Headlights, Turbo and Intro appear as separate RZ versions. Your current GIFs stay in place.</p>
+    <div class="startup-form">
+      <div class="field">
+        <label for="archiveFile">mochi-themes.zip</label>
+        <input id="archiveFile" type="file" accept=".zip,application/zip">
+      </div>
+      <button type="button" id="archiveAdd" disabled>Add 2 GIFs</button>
+    </div>
+    <p class="feedback" id="archiveFeedback" role="status"></p>
+    <p class="hint"><a href="#clipList">View your imported GIFs</a></p>
+  </details>
+</section>
+      <section class="card" id="bleControls" aria-labelledby="remoteHeading">
+        <div class="library-head">
+          <h2 id="remoteHeading">Phone remote</h2>
+          <span class="indicator" id="remoteMode">Checking connection</span>
+        </div>
+        <p class="subtitle" id="bleStatus" role="status">Checking Bluetooth…</p>
+        <div id="remotePairing" hidden>
+          <p class="hint">On Android, open this page in Chrome and turn on Bluetooth. Tap Connect Bluetooth, then choose Mochi Studio in Chrome’s device picker.</p>
+          <div class="buttons">
+            <button type="button" class="primary" id="bleConnect">Connect Bluetooth</button>
+            <button type="button" id="bleReconnect" hidden>Reconnect</button>
+            <button type="button" id="bleDisconnect" hidden>Disconnect</button>
+          </div>
+        </div>
+        <div id="remoteActions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:18px 0 12px">
+          <button type="button" class="primary" style="min-height:50px" id="bleNext" disabled>Next GIF</button>
+          <button type="button" style="min-height:50px" id="bleClock" disabled>Show clock</button>
+          <button type="button" style="min-height:50px" id="bleAnimation" disabled>Play GIFs</button>
+          <button type="button" style="min-height:50px" id="bleCycle" disabled>Alternate both</button>
+        </div>
+        <button type="button" id="bleSyncTime" style="min-height:44px;width:100%" disabled>Sync phone time and date</button>
+        <p class="hint" id="phoneTimeHint"></p>
+        <p class="hint">The Bluetooth remote allows nearby devices to change playback and time without a PIN. Disable Bluetooth on the setup Wi-Fi page when you do not need it.</p>
+        <p class="feedback" id="remoteFeedback" role="status"></p>
+        <details class="clip-sources" id="remoteFallback" hidden>
+          <summary>Can’t see Mochi? Use Wi-Fi</summary>
+          <p class="hint">Use the latest Mochi Studio firmware. Hold the touch sensor for four seconds to enable Bluetooth and setup Wi-Fi. Disconnect any other phone using the remote.</p>
+          <p class="hint">On iPhone or any phone, join the Mochi-Studio Wi-Fi network. Open <a href="http://192.168.4.1/#bleControls">192.168.4.1</a> for the same controls.</p>
+        </details>
+        <div class="subsection" id="remoteBluetoothSettings" hidden>
+          <h3>Bluetooth LE</h3>
+          <p class="hint" id="remoteBluetoothState" role="status"></p>
+          <div class="buttons">
+            <button type="button" id="bleEnable" disabled>Enable Bluetooth</button>
+            <button type="button" id="bleDisable" disabled>Disable Bluetooth</button>
+            <a href="https://5anjay-s.github.io/mochi-studio-preview/#bleControls">Open Bluetooth remote</a>
+          </div>
+        </div>
+      </section>
+      <section class="card" id="clockPanel">
+        <h2>Time and date</h2>
+        <p class="subtitle" id="clockDescription">Local display time</p>
+        <div class="clock-chip"><time id="clockLocalTime">--:--</time><span id="clockLocalDate">Waiting for sync</span></div>
+        <p id="clockLocalZone"></p>
+        <div class="buttons">
+          <button type="button" class="primary" id="useLocalTime">Use this device’s time zone</button>
+          <button type="button" id="viewClockNow">Preview clock</button>
+        </div>
+        <p class="feedback" id="clockFeedback" role="status"></p>
+        <p class="hint">Choose Digital, Compact, Split or Alternate in <a href="#clockFace">Clock style</a>. Set the <a href="#settingsPanel">time zone</a> or use the <a href="#bleControls">phone remote</a> to set the physical clock.</p>
+      </section>
       <section class="card" id="settingsPanel" aria-labelledby="settingsHeading">
         <h2 id="settingsHeading">Playback</h2>
         <p class="subtitle" id="settingsIntro">Personalize the greeting, clock, animation, and sound.</p>
@@ -233,7 +390,7 @@
             </div>
             <div class="field">
               <label for="clockFace">Clock style</label>
-              <select id="clockFace" name="clockFace"><option value="digital">Digital</option><option value="compact">Compact</option><option value="split">Split time and date</option></select>
+              <select id="clockFace" name="clockFace"><option value="digital">Digital</option><option value="compact">Compact</option><option value="split">Split time and date</option><option value="rotate">Alternate time and date</option></select>
             </div>
             <div class="field">
               <label for="animationSeconds">Animation duration (seconds)</label>
@@ -330,7 +487,7 @@
             </form>
           </div>
           <div class="subsection" id="transferTools" hidden>
-            <div id="transferExport">
+            <div id="transferExport" hidden>
               <h3>Prepare for ESP32-C3</h3>
               <p class="subtitle" id="transferSelectionStatus" role="status"></p>
               <div class="buttons">
@@ -338,6 +495,17 @@
                 <button type="button" id="clearTransferSelection">Clear selection</button>
                 <button type="button" class="primary" id="downloadTransfer">Download setup</button>
               </div>
+              <div id="usbPlaylistControls" class="subsection">
+                <h3>Send the playlist over USB</h3>
+                <p class="hint">For Mochi Studio 1.2 or later. Close the installer and serial monitor, then select the board’s USB port. This updates the checked GIFs and startup clip. Use Download setup for hardware and other settings.</p>
+                <div class="buttons">
+                  <button type="button" id="sendUsbPlaylist" class="primary">Send selected GIFs over USB</button>
+                  <button type="button" id="cancelUsbPlaylist" hidden>Cancel transfer</button>
+                </div>
+                <progress id="usbPlaylistProgress" aria-label="USB playlist progress" hidden></progress>
+                <p id="usbPlaylistStatus" class="feedback" role="status"></p>
+              </div>
+              <p class="hint">For a custom setup, choose GIFs and download one file. Apply it over your Mochi’s setup Wi-Fi. Your Wi-Fi password stays on the device.</p>
             </div>
             <div id="transferImport" hidden>
               <h3>Apply a Studio setup</h3>
@@ -435,7 +603,7 @@
             <li><a href="https://github.com/rz7mong/mochi-rzmong#-gif--wav-bawaan-056" target="_blank" rel="noopener noreferrer" title="Related GitHub name">Speed 3</a></li>
           </ul>
         </details>
-        <p class="hint">Included GIFs by Vida Khoshpey (Dumirror Robo). <a href="./animation-pack-LICENSE.txt">MIT license</a> · <a href="./animation-pack.mochipack" download>Download pack</a></p>
+
       </section>
       <section class="card" id="hardwarePanel" aria-labelledby="hardwareHeading">
         <h2 id="hardwareHeading">Hardware</h2>
@@ -500,7 +668,7 @@
       </section>
       <section class="card" id="flasherPanel" aria-labelledby="flasherHeading">
         <h2 id="flasherHeading">USB firmware installer</h2>
-        <p class="subtitle">Install Mochi Studio on a 4 MB ESP32-C3 using a USB data cable.</p>
+        <p class="subtitle">Install Mochi Studio 1.2.0 on a 4 MB ESP32-C3 using a USB data cable.</p>
         <p class="hint" id="flasherWarning"><strong>Flashing replaces the firmware on your Mochi.</strong> It may erase saved settings and animations. Back up anything you want to keep before installing.</p>
         <div class="buttons">
           <esp-web-install-button id="flasherInstaller" manifest="./firmware/manifest.json" hidden>
@@ -510,7 +678,7 @@
           <a id="flasherHosted" href="https://5anjay-s.github.io/mochi-studio-preview/#flasherPanel" hidden>Open the hosted installer</a>
         </div>
         <p class="feedback" id="flasherStatus" role="status">Checking browser support…</p>
-        <p class="hint">After installation, join your Mochi’s setup Wi-Fi and open <a href="http://192.168.4.1/">192.168.4.1</a> to apply your settings and animations.</p>
+        <p class="hint">After installation, close the installer and <a href="#transferTools">send your playlist over USB</a>. For full settings join setup Wi-Fi and open <a href="http://192.168.4.1/">192.168.4.1</a> to apply your settings and animations.</p>
       </section>
       <section class="card" id="connectionsPanel" aria-labelledby="wifiHeading">
         <h2 id="wifiHeading">Connections</h2>
@@ -547,22 +715,6 @@
             <div class="buttons"><button type="submit" class="primary" id="connect">Connect Wi-Fi</button></div>
           </form>
           <p class="feedback" id="wifiFeedback" role="status"></p>
-        </div>
-        <div class="subsection" id="bleControls">
-          <h3>Bluetooth LE</h3>
-          <p class="subtitle" id="bleStatus" role="status">Checking Bluetooth…</p>
-          <div class="buttons">
-            <button type="button" class="primary" id="bleConnect" hidden>Connect Bluetooth</button>
-            <button type="button" id="bleDisconnect" hidden>Disconnect</button>
-            <button type="button" id="bleEnable" hidden>Enable Bluetooth</button>
-            <button type="button" id="bleDisable" hidden>Disable Bluetooth</button>
-          </div>
-          <div class="buttons">
-            <button type="button" id="bleNext" hidden>Next animation</button>
-            <button type="button" id="bleClock" hidden>Show clock</button>
-            <button type="button" id="bleCycle" hidden>Alternate views</button>
-            <button type="button" id="bleAnimation" hidden>Show animation</button>
-          </div>
         </div>
       </section>
     </div>
@@ -682,9 +834,16 @@
 
       const rgba = ctx.getImageData(0, 0, mochiClipWidth, mochiClipHeight).data;
       const pixels = new Uint8Array(mochiFrameBytes);
+      // Preserve the standard threshold for bright artwork. Dim saturated
+      // frames get a lower cutoff without lighting a black background.
+      let peak = 0;
+      for (let i = 0; i < rgba.length && peak < 180000; i += 4) {
+        peak = Math.max(peak, rgba[i] * 299 + rgba[i + 1] * 587 + rgba[i + 2] * 114);
+      }
+      const threshold = Math.max(58000, Math.min(128000, peak * 0.72));
       for (let index = 0; index < mochiClipWidth * mochiClipHeight; ++index) {
         const color = index * 4;
-        if (rgba[color] * 299 + rgba[color + 1] * 587 + rgba[color + 2] * 114 >= 128000) {
+        if (rgba[color] * 299 + rgba[color + 1] * 587 + rgba[color + 2] * 114 >= threshold) {
           pixels[index >> 3] |= 1 << (index & 7);
         }
       }
@@ -977,7 +1136,12 @@
     const wifiForm = byId('wifiForm');
     const hardwareForm = byId('hardwareForm');
     const behaviorForm = byId('behaviorForm');
-    const defaults = {name:'',greeting:'How are you doing?',timezone:'UTC',view:'cycle',animation:'drift',pace:'normal',sound:'chime'};
+    function localZone() {
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const normalized = zone === 'Asia/Calcutta' ? 'Asia/Kolkata' : zone;
+      return [...byId('timezone').options].some(option => option.value === normalized) ? normalized : '';
+    }
+    const defaults = {name:'',greeting:'How are you doing?',timezone:localZone() || 'Asia/Kolkata',view:'cycle',animation:'drift',pace:'normal',sound:'chime'};
     const hardwareDefaults = {display:'ssd1306-64',sda:8,scl:9,address:60,flip:0,buzzerEnabled:1,buzzer:2,touchEnabled:1,touch:4,touchActiveHigh:1};
     const behaviorDefaults = {
       timeGreeting:1,clockFace:'digital',animationSeconds:12,clockSeconds:4,
@@ -1031,6 +1195,8 @@
     let clipPreview;
     let clipPreviewRequest = 0;
     let preloadRequest = 0;
+    let onlineGallery;
+    let clockPreviewUntil = 0;
 
     function feedback(element, message, isError = false) {
       if (element.textContent !== message) element.textContent = message;
@@ -1130,7 +1296,7 @@
     }
 
     function updateLibraryControls() {
-      const full = library.clips.length >= maxClips;
+      const full = storedClipCount() >= maxClips;
       const selection = byId('clipFile').files.length;
       byId('libraryControls').hidden = !library.available;
       byId('refreshLibrary').disabled = libraryBusy;
@@ -1149,7 +1315,7 @@
 
     function showLibrary() {
       const storage = byId('libraryStorage');
-      const count = `${library.clips.length} of ${maxClips} clips`;
+      const count = `${storedClipCount()} of ${maxClips} clips`;
       if (library.available) {
         const label = browserPreview ? 'Browser storage' : `${formatBytes(library.freeBytes)} free of ${formatBytes(library.totalBytes)}`;
         storage.textContent = `${label} · ${count}`;
@@ -1172,6 +1338,7 @@
       thumbnailUrls.clear();
       for (const clip of library.clips) {
         intro.add(new Option(clip.name, clip.id));
+        if (onlineGallery?.find(clip.id)) continue;
         const item = document.createElement('li');
         const identity = document.createElement('div');
         identity.className = 'clip-identity';
@@ -1227,6 +1394,7 @@
         list.append(item);
       }
       intro.value = library.intro || '';
+      onlineGallery?.render();
       refreshBehaviorClipChoices();
       updateTransferSelection();
       updateLibraryControls();
@@ -1235,9 +1403,17 @@
     async function readLibrary() {
       if (browserPreview) {
         previewStore ||= await openBrowserLibrary();
-        previewRecords = await previewStore.read() || {intro:'',clips:[]};
+        previewRecords = await previewStore.read() || {clips:[]};
         const clips = previewRecords.clips.map(({blob,originalGif,...info}) => ({...info,hasOriginalGif:originalGif instanceof Blob}));
-        library = {available:true,intro:previewRecords.intro,clips};
+        if (onlineGallery) {
+          const local = clips.filter(({id}) => !onlineGallery.isStarter(id));
+          const catalog = onlineGallery.visible();
+          const savedIntro = previewRecords.intro;
+          const intro = (!Object.hasOwn(previewRecords,'intro') || onlineGallery.isStarter(savedIntro))
+            ? 'pg-smile' : savedIntro;
+          library = {available:true,intro,clips:[...catalog,...local]};
+          if (!library.clips.some(clip => clip.id === intro)) library.intro = '';
+        } else library = {available:true,intro:previewRecords.intro || '',clips};
       } else {
         const received = await api('/api/animations');
         const clips = received.available && Array.isArray(received.clips) ? received.clips.map((clip) => ({...clip,hasOriginalGif:false})) : [];
@@ -1287,7 +1463,7 @@
       entry.promise = (async () => {
         if (!library.clips.some((clip) => clip.id === id)) throw new Error('This clip is no longer in the library.');
         const bytes = browserPreview
-          ? await previewRecords.clips.find((clip) => clip.id === id).blob.arrayBuffer()
+          ? await (await transferClipBlob(id)).arrayBuffer()
           : await api(`/api/animation?id=${encodeURIComponent(id)}`, undefined, {binary:true,wait:20000});
         entry.clip = playbackClip(readMochiClip(bytes));
         return entry.clip;
@@ -1299,10 +1475,15 @@
       return entry.promise;
     }
 
+    function storedClipCount() {
+      return onlineGallery ? library.clips.filter(({id}) => !onlineGallery.find(id)).length : library.clips.length;
+    }
+
     async function preloadClips() {
       const request = ++preloadRequest;
       const usingLibrary = displaySettings.animation === 'library';
-      const order = new Set([library.intro, ...(usingLibrary ? orderedLibraryIds() : [])]);
+      const ids = usingLibrary ? orderedLibraryIds() : [];
+      const order = new Set([library.intro, ...ids]);
       for (const id of order) {
         if (request !== preloadRequest) return;
         if (id) {
@@ -1351,7 +1532,7 @@
       if (clipPreview?.url) {
         originalGifPreview.hidden = true;
         originalGifPreview.removeAttribute('src');
-        URL.revokeObjectURL(clipPreview.url);
+        if (!clipPreview.external) URL.revokeObjectURL(clipPreview.url);
         screen.hidden = false;
       }
       clipPreview = undefined;
@@ -1532,7 +1713,7 @@
           unchanged++;
           continue;
         }
-        if (clipIds.size >= maxClips || availableBytes <= 0) {
+        if (storedClipCount() + added >= maxClips || availableBytes <= 0) {
           errors.push('The library is full.');
           break;
         }
@@ -1581,13 +1762,13 @@
       event.preventDefault();
       const files = Array.from(byId('clipFile').files);
       const name = byId('clipName').value.trim();
-      if (!files.length || (files.length === 1 && !name) || !library.available || library.clips.length >= maxClips) {
+      if (!files.length || (files.length === 1 && !name) || !library.available || storedClipCount() >= maxClips) {
         feedback(libraryFeedback, 'Choose files and check available library space.', true);
         return;
       }
       libraryAction('Preparing selected animations…', async () => {
         const destination = browserPreview ? 'the browser library' : 'Mochi';
-        const slots = maxClips - library.clips.length;
+        const slots = maxClips - storedClipCount();
         let availableBytes = browserPreview ? Infinity : library.freeBytes;
         const added = [];
         const skipped = [];
@@ -1689,7 +1870,7 @@
     function refreshBehaviorClipChoices() {
       for (const key of behaviorClipFields) {
         const field = behaviorForm.elements[key];
-        const selected = field.value;
+        const selected = onlineGallery?.isStarter(field.value.replace(/^clip:/,'')) ? behaviorDefaults[key] : field.value;
         const isDefault = key === 'defaultClip';
         const actions = isDefault ? [['Library order','']] : [['Next animation','next'],['Show clock','clock'],['None','none']];
         field.replaceChildren(...actions.map(([label,value]) => new Option(label,value)));
@@ -1773,6 +1954,8 @@
     behaviorForm.addEventListener('input', (event) => {
       syncBehaviorPreview();
       if (event.target.name === 'defaultClip') preloadClips();
+      if (event.target.name === 'clockFace') showClockPreview();
+      if (behaviorClipFields.includes(event.target.name)) onlineGallery?.save();
       viewSince = Math.max(performance.now(), startupPreview?.endsAt || 0);
     });
     byId('resetBehavior').addEventListener('click', () => {
@@ -2104,7 +2287,7 @@
     }
 
     function orderedLibraryIds() {
-      const ids = library.clips.map(({id}) => id);
+      const ids = onlineGallery ? selectedTransferIds() : library.clips.map(({id}) => id);
       const first = ids.indexOf(displayBehavior.defaultClip);
       return first > 0 ? [...ids.slice(first),...ids.slice(0, first)] : ids;
     }
@@ -2154,7 +2337,7 @@
       canvas.stroke();
     }
 
-    function renderGreeting(settings) {
+    function renderGreeting(settings, elapsed) {
       const clock = clockDisplay(settings.timezone || 'UTC');
       const hour = Number.parseInt(clock.time, 10);
       let hello = 'Hi';
@@ -2164,15 +2347,73 @@
         else if (hour < 17) hello = 'Good afternoon';
         else hello = 'Good evening';
       }
-      if (settings.name.trim()) hello += ', ' + settings.name.trim();
-      hello += '!';
+      const name = settings.name.trim();
       const line = settings.greeting.trim() || defaults.greeting;
-      setPreviewMode('Startup greeting', `${hello} ${line}`);
-      centeredText(hello, 24, 66, '#cbfff0');
-      centeredText(line, 14, 105, '#8edec8');
+      setPreviewMode('Startup greeting', [hello,name,line].filter(Boolean).join(' '));
+      const first = elapsed < 1700;
+      const rise = reducedMotion.matches ? 0 : 8 * Math.max(0, 1 - (first ? elapsed : elapsed - 1700) / 300);
+      if (first && name) {
+        centeredText(hello, 18, 48 + rise, '#86c5b6');
+        centeredText(name, 35, 94 + rise, '#cbfff0');
+      } else if (first) centeredText(hello + '!', 29, 82 + rise, '#cbfff0');
+      else {
+        centeredText(name || hello + '!', 25, 51 + rise, '#cbfff0');
+        const lines = line.length <= 24 ? [line] : splitMessage(line);
+        lines.forEach((text,index) => centeredText(text,16,95 + index * 21 + rise,'#a2e4d4'));
+      }
+      canvas.fillStyle = '#77e5c6';
+      canvas.fillRect(32,147,256 * Math.min(1,elapsed / greetingDuration),2);
     }
 
-    function renderClock(settings) {
+    function splitMessage(text) {
+      const space = text.lastIndexOf(' ', 23);
+      const cut = space >= text.length - 23 ? space : Math.ceil(text.length / 2);
+      return [text.slice(0,cut),text.slice(cut).trim()];
+    }
+
+    function friendlyDate(iso) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return '';
+      return new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'})
+        .format(new Date(iso + 'T12:00:00Z')).replaceAll(',','');
+    }
+
+    function showLiveClock() {
+      const zone = browserPreview ? displaySettings.timezone : liveStatus?.timezone || displaySettings.timezone;
+      const current = clockDisplay(zone);
+      const source = browserPreview ? 'Browser preview' : ({phone:'Android Bluetooth',browser:'Setup browser',network:'Network time',system:'Device clock'})[liveStatus?.clockSource] || 'Waiting for clock sync';
+      byId('clockDescription').textContent = source;
+      byId('sideTime').textContent = byId('clockLocalTime').textContent = current.time || '--:--';
+      byId('sideDate').textContent = byId('clockLocalDate').textContent = friendlyDate(current.date) || 'Waiting for sync';
+      byId('sideZone').textContent = zone;
+      byId('clockLocalZone').textContent = zone + (zone === 'Asia/Kolkata' ? ' · IST · UTC+05:30' : '');
+    }
+
+    function showClockPreview() {
+      stopClipPreview();
+      startupPreview = undefined;
+      clockPreviewUntil = performance.now() + 10000;
+      if (innerWidth <= 705) byId('previewHeading').scrollIntoView({block:'center'});
+    }
+    byId('checkWiring').addEventListener('click', () => { byId('wiringGuide').open = true; });
+    byId('previewClockButton').addEventListener('click', showClockPreview);
+    byId('viewClockNow').addEventListener('click', showClockPreview);
+    byId('useLocalTime').addEventListener('click', async () => {
+      const zone = localZone();
+      const result = byId('clockFeedback');
+      try {
+        if (!zone) throw new Error('Choose a supported time zone in Playback.');
+        if (browserPreview) {
+          const saved = JSON.parse(localStorage.getItem('mochi-studio-settings') || '{}');
+          localStorage.setItem('mochi-studio-settings', JSON.stringify({...saved,timezone:zone}));
+        } else liveStatus = await api('/api/time',{epoch:Math.floor(Date.now()/1000),timezone:zone});
+        byId('timezone').value = zone;
+        displaySettings = currentSettings();
+        showLiveClock();
+        feedback(result,browserPreview ? 'Preview updated. Connect the phone remote to sync your Mochi.' : 'Mochi clock synchronized.');
+      } catch (error) { feedback(result,error.message,true); }
+    });
+
+    function renderClock(settings, datePhase = false) {
       const clock = clockDisplay(settings.timezone || 'UTC');
       if (!clock.time) {
         setPreviewMode('Clock', 'Waiting for time sync');
@@ -2181,24 +2422,37 @@
         return;
       }
       setPreviewMode('Clock', `${clock.time}, ${clock.date}`);
-      if (displayBehavior.clockFace === 'compact') {
-        centeredText(clock.time, 33, 81, '#cbfff0', 140, 96);
-        centeredText(clock.date, 12, 83, '#86c5b6', 123, 235);
+      if (displayBehavior.clockFace === 'rotate') {
+        if (datePhase) {
+          const date = friendlyDate(clock.date);
+          centeredText(date.slice(0,3), 19, 46, '#86c5b6');
+          centeredText(date.slice(4), 35, 95, '#cbfff0');
+          setPreviewMode('Date',date);
+        } else centeredText(clock.time,57,84,'#cbfff0');
+      } else if (displayBehavior.clockFace === 'compact') {
+        canvas.strokeStyle = '#86c5b6';
+        canvas.beginPath();
+        canvas.roundRect(42,25,236,118,12);
+        canvas.stroke();
+        centeredText(clock.time,38,66,'#cbfff0');
+        centeredText(friendlyDate(clock.date),15,111,'#86c5b6');
       } else if (displayBehavior.clockFace === 'split') {
         canvas.fillStyle = '#3b776d';
         canvas.fillRect(160, 35, 1, 97);
         centeredText(clock.time, 38, 84, '#cbfff0', 130, 82);
-        centeredText(clock.date.slice(0, 4), 19, 68, '#86c5b6', 110, 238);
-        centeredText(clock.date.slice(5), 26, 101, '#cbfff0', 110, 238);
+        const date = friendlyDate(clock.date);
+        centeredText(date.slice(0,3),17,48,'#86c5b6',110,238);
+        centeredText(date.slice(4,10),24,84,'#cbfff0',115,238);
+        centeredText(date.slice(11),18,120,'#86c5b6',110,238);
       } else {
         centeredText(clock.time, 51, 69, '#cbfff0');
-        centeredText(clock.date, 14, 117, '#86c5b6');
+        centeredText(friendlyDate(clock.date), 16, 117, '#86c5b6');
       }
     }
 
     function renderFrame(now) {
       requestAnimationFrame(renderFrame);
-      if (!canvas || clipPreview?.url || now - lastFrame < 45) return;
+      if (!canvas || clipPreview?.url || now - lastFrame < 35) return;
       lastFrame = now;
       const settings = displaySettings;
       canvas.fillStyle = '#051114';
@@ -2211,11 +2465,16 @@
         for (let column = 0; column < 16; column += 1) dot(15 + column * 19, 16 + row * 19, 0.7, '#21403d');
       }
       if (clipPreview && renderClip(clipPreview.clip, (now - clipPreview.started) * displayBehavior.speedPercent / 100, 'Clip preview')) return;
+      if (now < clockPreviewUntil) { renderClock(settings, (now - clockPreviewUntil + 10000) % 6000 >= 3000); return; }
+      if (onlineGallery && startupPreview && !startupPreview.ready) {
+        centeredText('Loading startup GIF',17,83,'#a2e4d4');
+        return;
+      }
       if (startupPreview?.ready) {
         if (startupPreview.clip && now < startupPreview.introEnds
             && renderClip(startupPreview.clip, (now - startupPreview.started) * startupPreview.rate, 'Startup clip')) return;
         if (now < startupPreview.endsAt) {
-          renderGreeting(settings);
+          renderGreeting(settings,now - startupPreview.introEnds);
           return;
         }
         startupPreview = undefined;
@@ -2224,17 +2483,26 @@
       const clockDuration = displayBehavior.clockSeconds * 1000;
       const elapsed = Math.max(0, now - viewSince);
       if (settings.view === 'clock' || (settings.view === 'cycle' && elapsed % (animationDuration + clockDuration) >= animationDuration)) {
-        renderClock(settings);
+        renderClock(settings, settings.view === 'clock' ? elapsed % 6000 >= 3000
+          : elapsed % (animationDuration + clockDuration) >= animationDuration + clockDuration / 2);
         return;
       }
       if (settings.animation === 'library') {
-        if (!renderLibrary(elapsed)) renderAnimation('drift', elapsed, settings.pace);
+        const paused = settings.view === 'cycle' ? Math.floor(elapsed / (animationDuration + clockDuration)) * clockDuration : 0;
+        if (!renderLibrary(elapsed - paused)) {
+          if (!onlineGallery) renderAnimation('drift',elapsed,settings.pace);
+          else {
+            setPreviewMode('Playlist','Select or preview a GIF');
+            centeredText(selectedTransferIds().length ? 'Preparing GIFs' : 'Choose a GIF',19,83,'#a2e4d4');
+          }
+        }
       } else {
         renderAnimation(settings.animation, elapsed, settings.pace);
       }
     }
 
     byId('replay').addEventListener('click', () => {
+      clockPreviewUntil = 0;
       stopClipPreview();
       const replay = {ready:false};
       startupPreview = replay;
@@ -2280,6 +2548,8 @@
 
     async function start() {
       viewSince = performance.now();
+      showLiveClock();
+      setInterval(showLiveClock,1000);
       requestAnimationFrame(renderFrame);
       if (typeof initializeMochiTransfer === 'function') initializeMochiTransfer();
       if (typeof initializeMochiBluetooth === 'function') initializeMochiBluetooth();
@@ -2301,7 +2571,9 @@
         } catch {
           // Continue with default settings if the browser cannot read saved values.
         }
+        if (saved.timezone === 'Asia/Calcutta') saved.timezone = 'Asia/Kolkata';
         applySettings({...defaults,...saved});
+        if (onlineGallery && !saved.animation) applySettings({...displaySettings,animation:'library'});
         await profiles;
         const initialSettings = displaySettings;
         await libraryAction('Loading browser animation storage…');
@@ -2367,6 +2639,7 @@
         // Keep the current tab's selection available when browser storage is disabled.
       }
       updateTransferSelection();
+      onlineGallery?.save();
     }
 
     function createTransferCheckbox(clip) {
@@ -2393,6 +2666,8 @@
       }
       document.querySelectorAll('[data-transfer-id]').forEach((checkbox) => { checkbox.checked = include; });
       saveTransferSelection();
+      onlineGallery?.render();
+      preloadClips();
     }
 
     function encodeTransferBytes(bytes) {
@@ -2401,6 +2676,13 @@
         sections.push(String.fromCharCode(...bytes.subarray(index, index + 8192)));
       }
       return btoa(sections.join(''));
+    }
+
+    async function transferClipBlob(id) {
+      if (onlineGallery?.find(id)) return onlineGallery.blob(id);
+      const entry = previewRecords.clips.find(clip => clip.id === id);
+      if (!entry) throw new Error('The selected clip is unavailable. Choose another GIF.');
+      return entry.blob;
     }
 
     async function createTransferBlob() {
@@ -2416,11 +2698,11 @@
         if (action?.startsWith('clip:')) include.add(action.slice(5));
       }
 
+      if (include.size > maxClips) throw new Error('Select up to 96 clips including startup and gesture GIFs.');
       const clips = [];
       for (const id of include) {
-        const entry = previewRecords.clips.find((clip) => clip.id === id);
-        if (!entry) throw new Error('An animation changed while preparing the setup. Please try again.');
-        const bytes = new Uint8Array(await entry.blob.arrayBuffer());
+        feedback(libraryFeedback,'Preparing GIF ' + (clips.length + 1) + ' of ' + include.size + '…');
+        const bytes = new Uint8Array(await (await transferClipBlob(id)).arrayBuffer());
         clips.push({id,data:encodeTransferBytes(bytes)});
       }
 
@@ -2540,148 +2822,248 @@
       });
       updateTransferSelection();
     }
-        function initializeMochiBluetooth() {
-          const controls = byId('bleControls');
-          const connect = byId('bleConnect');
-          const disconnect = byId('bleDisconnect');
-          const status = byId('bleStatus');
-          const enable = byId('bleEnable');
-          const disable = byId('bleDisable');
-          const playback = [
-            {button: byId('bleNext'), command: 'next'},
-            {button: byId('bleClock'), command: 'clock'},
-            {button: byId('bleCycle'), command: 'cycle'},
-            {button: byId('bleAnimation'), command: 'animation'}
-          ];
-          if (![controls, connect, disconnect, status, enable, disable, ...playback.map(({button}) => button)].every(Boolean)) return;
+    function initializeMochiBluetooth() {
+      const mode = byId('remoteMode');
+      const status = byId('bleStatus');
+      const message = byId('remoteFeedback');
+      const connect = byId('bleConnect');
+      const reconnect = byId('bleReconnect');
+      const disconnect = byId('bleDisconnect');
+      const sync = byId('bleSyncTime');
+      const buttons = [
+        [byId('bleNext'), 'next', 'Next GIF'],
+        [byId('bleClock'), 'clock', 'Clock view'],
+        [byId('bleAnimation'), 'animation', 'GIF playback'],
+        [byId('bleCycle'), 'cycle', 'Alternating GIFs and clock']
+      ];
+      const serviceId = 'ef86ce20-aea8-48c0-9d45-6694fd34c9e1';
+      const commandId = 'ef86ce21-aea8-48c0-9d45-6694fd34c9e1';
+      const timeId = 'ef86ce22-aea8-48c0-9d45-6694fd34c9e1';
+      // Stable identifiers sent to the firmware, independent of UI sorting.
+      const zones = ['UTC', 'Asia/Kolkata', 'America/New_York', 'America/Los_Angeles',
+        'Europe/London', 'Europe/Berlin', 'Asia/Tokyo', 'Australia/Sydney'];
+      const bluetooth = browserPreview && globalThis.isSecureContext && navigator.bluetooth;
+      let previousDevice;
+      let device;
+      let commandChannel;
+      let timeChannel;
+      let retryTimer;
+      let pending = false;
+      let session = 0;
 
-          controls.hidden = false;
-          const hostedButtons = [connect, disconnect, ...playback.map(({button}) => button)];
-          for (const button of hostedButtons) button.hidden = !browserPreview;
-          enable.hidden = browserPreview;
-          disable.hidden = browserPreview;
+      function refreshRemote() {
+        const linked = Boolean(device?.gatt.connected && commandChannel);
+        mode.textContent = !browserPreview ? 'Setup Wi-Fi' : linked ? 'Bluetooth connected' : 'Disconnected';
+        mode.classList.toggle('online', !browserPreview || linked);
+        connect.disabled = pending || !bluetooth;
+        connect.hidden = linked;
+        reconnect.hidden = !previousDevice || linked;
+        reconnect.disabled = pending;
+        disconnect.hidden = !linked;
+        for (const [button] of buttons) button.disabled = pending || (browserPreview && !linked);
+        sync.disabled = pending || (browserPreview && (!linked || !timeChannel));
+      }
 
-          if (!browserPreview) {
-            let state;
-            let pending = false;
+      function phoneZone() {
+        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const name = zone === 'Asia/Calcutta' ? 'Asia/Kolkata' : zone;
+        return zones.includes(name) ? name : '';
+      }
 
-            function refreshButtons() {
-              enable.disabled = pending || !state?.available || state.enabled;
-              disable.disabled = pending || !state?.available || !state.enabled;
-            }
+      async function writeChannel(channel, bytes) {
+        if (channel.writeValueWithResponse) await channel.writeValueWithResponse(bytes);
+        else await channel.writeValue(bytes);
+      }
 
-            async function refreshDeviceBluetooth(enabled) {
-              if (pending) return;
-              pending = true;
-              refreshButtons();
-              try {
-                const changes = enabled === undefined ? undefined : new URLSearchParams({enabled: enabled ? '1' : '0'});
-                state = await api('/api/ble', changes);
-                let message = 'Bluetooth Low Energy is unavailable on this firmware.';
-                if (state.available) {
-                  const name = state.name || 'Mochi Studio';
-                  if (state.connected) message = `Bluetooth connected to ${name}.`;
-                  else if (state.enabled) message = `${name} is ready to connect from the hosted Studio.`;
-                  else message = 'Bluetooth is off. Turn it on to connect from the hosted Studio.';
-                }
-                feedback(status, message);
-              } catch (error) {
-                feedback(status, error.message || 'Could not read the device’s Bluetooth status.', true);
-              } finally {
-                pending = false;
-                refreshButtons();
-              }
-            }
-
-            enable.addEventListener('click', () => refreshDeviceBluetooth(true));
-            disable.addEventListener('click', () => refreshDeviceBluetooth(false));
-            refreshDeviceBluetooth();
-            setInterval(() => {
-              if (!document.hidden) refreshDeviceBluetooth();
-            }, 5000);
-            return;
+      async function sendPhoneTime() {
+        const timezone = phoneZone();
+        const epoch = Math.floor(Date.now() / 1000);
+        if (epoch < 1704067200 || epoch >= 4102444800) throw new Error('Check your phone’s date and time, then retry.');
+        if (browserPreview) {
+          const payload = new DataView(new ArrayBuffer(5));
+          payload.setUint32(0, epoch, true);
+          payload.setUint8(4, timezone ? zones.indexOf(timezone) : 255);
+          await writeChannel(timeChannel, payload);
+          if (timezone) {
+            byId('timezone').value = timezone;
+            displaySettings = currentSettings();
+            showLiveClock();
           }
-
-          const serviceId = 'ef86ce20-aea8-48c0-9d45-6694fd34c9e1';
-          const commandId = 'ef86ce21-aea8-48c0-9d45-6694fd34c9e1';
-          const bluetooth = globalThis.isSecureContext ? navigator.bluetooth : undefined;
-          let device;
-          let characteristic;
-          let pending = false;
-
-          function refreshButtons() {
-            const connected = Boolean(characteristic && device?.gatt?.connected);
-            connect.disabled = pending || !bluetooth || connected;
-            disconnect.disabled = pending || !connected;
-            for (const {button} of playback) button.disabled = pending || !connected;
+        } else {
+          liveStatus = await api('/api/time', {epoch, timezone});
+          showLiveClock();
+          if (timezone) {
+            const field = byId('timezone');
+            field.value = timezone;
+            field.dispatchEvent(new Event('change', {bubbles:true}));
           }
-
-          function clearConnection() {
-            device?.removeEventListener('gattserverdisconnected', onDisconnected);
-            if (device?.gatt?.connected) device.gatt.disconnect();
-            characteristic = undefined;
-            device = undefined;
-          }
-
-          function onDisconnected() {
-            clearConnection();
-            refreshButtons();
-            feedback(status, 'Bluetooth disconnected. Connect again to control Mochi.');
-          }
-
-          connect.addEventListener('click', async () => {
-            if (connect.disabled) return;
-            pending = true;
-            refreshButtons();
-            feedback(status, 'Choose your Mochi in the Bluetooth picker.');
-            try {
-              const selected = await bluetooth.requestDevice({filters: [{services: [serviceId]}]});
-              device = selected;
-              selected.addEventListener('gattserverdisconnected', onDisconnected);
-              const server = await selected.gatt.connect();
-              const service = await server.getPrimaryService(serviceId);
-              characteristic = await service.getCharacteristic(commandId);
-              if (device !== selected || !selected.gatt.connected) throw new Error('Mochi disconnected during setup.');
-              feedback(status, `Bluetooth connected to ${selected.name || 'Mochi Studio'}.`);
-            } catch (error) {
-              clearConnection();
-              if (error.name === 'NotFoundError') {
-                feedback(status, 'No device selected. Turn on Bluetooth on Mochi and try again.');
-              } else {
-                feedback(status, error.message || 'Could not connect to Mochi over Bluetooth.', true);
-              }
-            } finally {
-              pending = false;
-              refreshButtons();
-            }
-          });
-
-          disconnect.addEventListener('click', onDisconnected);
-          for (const {button, command} of playback) {
-            button.addEventListener('click', async () => {
-              if (button.disabled) return;
-              pending = true;
-              refreshButtons();
-              try {
-                const value = new TextEncoder().encode(command);
-                if (characteristic.writeValueWithResponse) await characteristic.writeValueWithResponse(value);
-                else await characteristic.writeValue(value);
-                if (device?.gatt?.connected) feedback(status, `Playback command sent to ${device.name || 'Mochi Studio'}.`);
-              } catch (error) {
-                feedback(status, error.message || 'Could not send the Bluetooth playback command.', true);
-              } finally {
-                pending = false;
-                refreshButtons();
-              }
-            });
-          }
-
-          refreshButtons();
-          let message = 'Turn on Bluetooth on your Mochi, then select Connect Bluetooth.';
-          if (!globalThis.isSecureContext) message = 'Open the hosted HTTPS Studio to connect over Bluetooth.';
-          else if (!bluetooth) message = 'Web Bluetooth is unavailable here. Open the hosted Studio in a supported Chrome or Edge browser.';
-          feedback(status, message);
         }
+        return timezone ? 'Time and date sent using ' + timezone + '.' : 'Time sent. Mochi kept its saved time zone.';
+      }
+
+      async function sendCommand(operation) {
+        if (pending) return;
+        const current = session;
+        pending = true;
+        refreshRemote();
+        try {
+          const result = await operation();
+          if (current === session) feedback(message, result);
+        } catch (error) {
+          if (current !== session) return;
+          if (browserPreview && !device?.gatt.connected) lostConnection();
+          else feedback(message, error.message || 'Command failed. Try again.', true);
+        } finally {
+          if (current === session) {
+            pending = false;
+            refreshRemote();
+          }
+        }
+      }
+
+      for (const [button, command, label] of buttons) {
+        button.addEventListener('click', () => sendCommand(async () => {
+          if (browserPreview) await writeChannel(commandChannel, new TextEncoder().encode(command));
+          else await api('/api/control', {command});
+          return label + ' requested.';
+        }));
+      }
+      sync.addEventListener('click', () => sendCommand(sendPhoneTime));
+      byId('phoneTimeHint').textContent = browserPreview
+        ? 'Connecting sends your phone’s time, date and supported time zone to Mochi.'
+        : 'Sync uses your phone’s time, date and supported time zone.';
+
+      if (!browserPreview) {
+        byId('remoteBluetoothSettings').hidden = false;
+        const enable = byId('bleEnable');
+        const disable = byId('bleDisable');
+        const stateLabel = byId('remoteBluetoothState');
+        let checking = false;
+        async function updateBluetooth(enabled) {
+          if (checking) return;
+          checking = true;
+          if (enabled !== undefined) enable.disabled = disable.disabled = true;
+          try {
+            const state = await api('/api/ble', enabled === undefined ? undefined : {enabled: Number(enabled)});
+            enable.disabled = !state.available || state.enabled;
+            disable.disabled = !state.available || !state.enabled;
+            const stateText = !state.available ? 'This firmware supports Wi-Fi control only.'
+              : state.connected ? 'A phone is connected to Bluetooth.'
+              : state.enabled ? (state.name || 'Mochi Studio') + ' is visible to the Bluetooth remote.'
+              : 'Turn on Bluetooth to use the Android remote away from setup Wi-Fi.';
+            feedback(stateLabel, stateText);
+          } catch (error) {
+            feedback(stateLabel, error.message || 'Could not check Bluetooth.', true);
+          } finally {
+            checking = false;
+          }
+        }
+        enable.addEventListener('click', () => updateBluetooth(true));
+        disable.addEventListener('click', () => updateBluetooth(false));
+        updateBluetooth();
+        setInterval(() => { if (!document.hidden) updateBluetooth(); }, 5000);
+        feedback(status, 'Control Mochi from this phone while connected to its setup Wi-Fi.');
+        refreshRemote();
+        return;
+      }
+
+      function releaseDevice() {
+        clearTimeout(retryTimer);
+        device?.removeEventListener('gattserverdisconnected', lostConnection);
+        if (device?.gatt.connected) device.gatt.disconnect();
+        device = commandChannel = timeChannel = undefined;
+      }
+
+      function lostConnection() {
+        const retry = Boolean(commandChannel);
+        ++session;
+        releaseDevice();
+        pending = false;
+        refreshRemote();
+        feedback(message, '');
+        feedback(status, retry ? 'Connection lost. Reconnecting…' : 'Connection interrupted. Try Reconnect.');
+        if (retry) retryTimer = setTimeout(() => pair(true), 1400);
+      }
+
+      async function pair(reuse) {
+        if (pending || !bluetooth || (reuse && !previousDevice)) return;
+        releaseDevice();
+        const current = ++session;
+        pending = true;
+        refreshRemote();
+        feedback(message, '');
+        feedback(status, reuse ? 'Reconnecting to Mochi…' : 'Choose Mochi Studio in the Bluetooth picker.');
+        try {
+          const selected = reuse ? previousDevice : await bluetooth.requestDevice({
+            filters:[{services:[serviceId]}, {namePrefix:'Mochi Studio'}],
+            optionalServices:[serviceId]
+          });
+          device = previousDevice = selected;
+          device.addEventListener('gattserverdisconnected', lostConnection);
+          const server = await selected.gatt.connect();
+          const service = await server.getPrimaryService(serviceId);
+          const playback = await service.getCharacteristic(commandId);
+          let clock;
+          try {
+            clock = await service.getCharacteristic(timeId);
+          } catch (error) {
+            if (error.name !== 'NotFoundError') throw error;
+          }
+          if (current !== session) return;
+          if (!selected.gatt.connected) throw new Error('Connection interrupted. Try Reconnect.');
+          commandChannel = playback;
+          timeChannel = clock;
+          feedback(status, 'Connected to ' + (selected.name || 'Mochi Studio') + '. Choose a view or advance the GIF.');
+          if (!clock) {
+            feedback(message, 'Playback is ready. Update Mochi Studio firmware to sync phone time.');
+          } else {
+            try {
+              const result = await sendPhoneTime();
+              if (current === session) feedback(message, result);
+            } catch {
+              if (current === session) feedback(message, 'Playback is ready. Tap Sync phone time and date to retry.', true);
+            }
+          }
+        } catch (error) {
+          if (current !== session) return;
+          const selected = Boolean(device);
+          releaseDevice();
+          let hint = 'Could not connect. Hold the touch sensor for four seconds, then retry.';
+          if (error.name === 'NotFoundError') {
+            hint = selected ? 'Mochi Studio service unavailable. Check the installed firmware and reconnect.'
+              : 'No device selected. Turn on Bluetooth and choose Mochi Studio in Chrome.';
+          } else if (error.name === 'SecurityError' || error.name === 'NotAllowedError') {
+            hint = 'Allow nearby device access for Chrome in Android settings, then retry.';
+          }
+          feedback(status, hint, true);
+        } finally {
+          if (current === session) {
+            pending = false;
+            refreshRemote();
+          }
+        }
+      }
+
+      connect.addEventListener('click', () => pair(false));
+      reconnect.addEventListener('click', () => pair(true));
+      disconnect.addEventListener('click', () => {
+        ++session;
+        releaseDevice();
+        pending = false;
+        refreshRemote();
+        feedback(status, 'Bluetooth disconnected. Reconnect to the same Mochi or choose another device.');
+        feedback(message, '');
+      });
+      byId('remoteFallback').hidden = false;
+      byId('remoteFallback').open = !bluetooth;
+      byId('remotePairing').hidden = !bluetooth;
+      if (!bluetooth) {
+        feedback(status, 'Use Android Chrome on the hosted Studio for Bluetooth LE, or use the Wi-Fi remote below.');
+      } else {
+        feedback(status, 'Keep Mochi nearby with its Bluetooth LE enabled.');
+      }
+      refreshRemote();
+    }
     function initializeMochiFlasher() {
       const panel = byId('flasherPanel');
       if (!panel || panel.dataset.initialized) return;
@@ -2702,12 +3084,13 @@
         return;
       }
 
-      const moduleUrl = 'https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module';
+      const primary = 'https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/install-button.js';
+      const backup = 'https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module';
       const manifestUrl = new URL(installer.getAttribute('manifest'), document.baseURI);
       let attempts = 0;
       let pending = false;
 
-      function loadInstallButton() {
+      function loadInstallButton(moduleUrl) {
         if (customElements.get('esp-web-install-button')) return Promise.resolve();
         return new Promise((resolve, reject) => {
           const url = new URL(moduleUrl);
@@ -2733,7 +3116,7 @@
         const response = await fetch(manifestUrl, {cache: 'no-store', signal: AbortSignal.timeout(12000)});
         if (!response.ok) throw new Error('The firmware manifest is unavailable. Retry in a moment.');
         const manifest = await response.json();
-        if (manifest?.new_install_prompt_erase !== true || manifest.builds?.length !== 1 ||
+        if (manifest?.version !== '1.2.0' || manifest?.new_install_prompt_erase !== true || manifest.builds?.length !== 1 ||
             manifest.builds[0].chipFamily !== 'ESP32-C3' || !manifest.builds[0].parts?.length) {
           throw new Error('The firmware manifest is missing the ESP32-C3 build or the erase choice.');
         }
@@ -2747,7 +3130,7 @@
         feedback(status, 'Loading the USB installer…');
         try {
           await loadManifest();
-          await loadInstallButton();
+          await loadInstallButton(primary).catch(() => loadInstallButton(backup));
           if (!installer.hasAttribute('install-supported')) {
             feedback(status, 'This browser does not allow USB installation. Try desktop Chrome or Edge.');
             return;
@@ -2765,8 +3148,498 @@
       retry.addEventListener('click', prepareInstaller);
       prepareInstaller();
     }
+        function createOnlineGallery(entries) {
+      const pageSize = 6;
+      const index = new Map(entries.map(entry => [entry.id, entry]));
+      const pending = new Map();
+      let page = 0;
+      const hidden = new Set();
+      const starterPack = 'pack-cb34af446cb92c2f4e-';
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem('mochi-source-choices-v2') || '{}') || {}; } catch {}
+      for (const id of Array.isArray(saved.hidden) ? saved.hidden : []) if (index.has(id)) hidden.add(id);
+      const selected = new Set(Array.isArray(saved.selected) ? saved.selected : ['pg-smile','pg-love','pg-sleepy']);
+      for (const {id} of entries) {
+        if (selected.has(id)) transferExclusions.delete(id);
+        else transferExclusions.add(id);
+      }
+
+      function save() {
+        const selected = entries.filter(({id}) => !transferExclusions.has(id)).map(({id}) => id);
+        try { localStorage.setItem('mochi-source-choices-v2', JSON.stringify({hidden:[...hidden],selected})); } catch {}
+        byId('gallerySelection').textContent = selected.length + ' source GIFs selected. USB also sends your startup GIF. Download setup includes gesture settings.';
+        const needed = new Set(selectedTransferIds());
+        if (library.intro) needed.add(library.intro);
+        let blocks = 0;
+        let unknown = 0;
+        for (const clip of library.clips) {
+          if (!needed.has(clip.id)) continue;
+          const size = clip.size || clip.estimate;
+          if (size) blocks += Math.ceil(size / 4096);
+          else unknown++;
+        }
+        const estimate = (blocks / 256).toFixed(2);
+        byId('galleryStorage').textContent = 'USB playlist estimate · ' + (unknown ? 'at least ' : '') + estimate
+          + ' MiB of 1.88 MiB on a clean board. '
+          + (blocks > 445 ? 'Space is tight. Remove unused clips or select fewer GIFs.' : 'Existing clips and filesystem data also use space.');
+        byId('galleryPangust').textContent = 'Only Pangust (' + visible().filter(clip => clip.source === 'Pangust').length + ')';
+        byId('galleryRestore').hidden = !hidden.size;
+      }
+
+      function visible() {
+        return entries.filter(entry => !hidden.has(entry.id));
+      }
+
+      function mirror(url) {
+        const [owner,repo,ref,...path] = new URL(url).pathname.slice(1).split('/');
+        return 'https://cdn.jsdelivr.net/gh/' + owner + '/' + repo + '@' + ref + '/' + path.join('/');
+      }
+
+      function play(entry) {
+        stopClipPreview();
+        startupPreview = undefined;
+        const url = entry.alternate ? mirror(entry.url) : entry.url;
+        clipPreview = {id:entry.id,url,external:true};
+        originalGifPreview.alt = entry.name;
+        originalGifPreview.hidden = false;
+        originalGifPreview.src = url;
+        screen.hidden = true;
+        setPreviewMode('Original GIF', entry.name);
+        byId('stopClipPreview').hidden = false;
+        feedback(byId('galleryFeedback'), entry.name + ' · ' + entry.source + ' · ' + entry.frames + ' frames · ' + (entry.durationMs / 1000).toFixed(2) + ' s');
+        if (innerWidth <= 705) byId('previewHeading').scrollIntoView({block:'center'});
+      }
+
+      async function compile(entry) {
+        let raw;
+        for (const url of [entry.url, mirror(entry.url)]) {
+          try {
+            const response = await fetch(url, {credentials:'omit',signal:AbortSignal.timeout(18000)});
+            if (!response.ok) throw new Error('GIF source returned ' + response.status + '.');
+            const candidate = await response.blob();
+            if (mochiImageFormat(new Uint8Array(await candidate.slice(0,8).arrayBuffer())) !== 'gif') throw new Error('Invalid source GIF.');
+            if (globalThis.crypto?.subtle) {
+              const header = new TextEncoder().encode('blob ' + candidate.size + '\0');
+              const digest = await crypto.subtle.digest('SHA-1',await new Blob([header,candidate]).arrayBuffer());
+              const hash = Array.from(new Uint8Array(digest),b => b.toString(16).padStart(2,'0')).join('');
+              if (hash !== entry.gitBlob) throw new Error('GIF differs from the pinned GitHub file.');
+            }
+            raw = candidate;
+            break;
+          } catch (error) {
+            if (url !== entry.url || !navigator.onLine) throw error;
+          }
+        }
+        const result = await compileMochiClip(raw, entry.name);
+        entry.estimate = result.size;
+        save();
+        return result;
+      }
+
+      function blob(id) {
+        const entry = index.get(id);
+        if (!pending.has(id)) {
+          pending.set(id, compile(entry).catch(error => {
+            pending.delete(id);
+            throw new Error(entry.name + ' could not be prepared. ' + error.message);
+          }));
+        }
+        return pending.get(id);
+      }
+
+      function render() {
+        const list = byId('galleryGrid');
+        const query = byId('gallerySearch').value.trim().toLowerCase();
+        const filter = byId('galleryFilter').value;
+        const results = visible().filter(entry => entry.name.toLowerCase().includes(query) &&
+          (filter === 'all' || filter === entry.source || (filter === 'selected' && !transferExclusions.has(entry.id))));
+        const pages = Math.max(1, Math.ceil(results.length / pageSize));
+        page = Math.min(page, pages - 1);
+        byId('galleryCount').textContent = visible().length + ' GIFs';
+        byId('galleryPrevious').disabled = page === 0;
+        byId('galleryNext').disabled = page === pages - 1;
+        byId('galleryPage').textContent = results.length ? 'Page ' + (page + 1) + ' of ' + pages : 'No matching animations';
+        list.replaceChildren();
+        for (const entry of results.slice(page * pageSize, (page + 1) * pageSize)) {
+          const item = document.createElement('li');
+          item.className = 'source-card';
+          const preview = document.createElement('button');
+          preview.className = 'source-play';
+          preview.type = 'button';
+          preview.setAttribute('aria-label', 'Play ' + entry.name);
+          const image = document.createElement('img');
+          image.alt = '';
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          image.referrerPolicy = 'no-referrer';
+          image.src = entry.alternate ? mirror(entry.url) : entry.url;
+          image.addEventListener('error', () => {
+            if (!entry.alternate) {
+              entry.alternate = true;
+              image.src = mirror(entry.url);
+              return;
+            }
+            image.hidden = true;
+            const failed = document.createElement('small');
+            failed.textContent = 'Preview unavailable · Retry';
+            preview.prepend(failed);
+          });
+          const title = document.createElement('span');
+          title.textContent = entry.name;
+          preview.append(image,title);
+          preview.addEventListener('click', () => {
+            if (image.hidden) {
+              image.hidden = false;
+              preview.querySelector('small')?.remove();
+              entry.alternate = false;
+              image.src = entry.url;
+            }
+            play(entry);
+          });
+          const row = document.createElement('div');
+          const choice = createTransferCheckbox(entry);
+          choice.querySelector('input').addEventListener('change', () => {
+            if (filter === 'selected') render();
+            preloadClips();
+          });
+          const oled = document.createElement('button');
+          oled.textContent = 'OLED';
+          oled.type = 'button';
+          oled.setAttribute('aria-label','OLED preview of ' + entry.name);
+          oled.addEventListener('click', async () => {
+            feedback(byId('galleryFeedback'), 'Converting ' + entry.name + ' to monochrome…');
+            await previewClip(entry.id);
+            feedback(byId('galleryFeedback'), libraryFeedback.textContent, libraryFeedback.classList.contains('error'));
+          });
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'source-remove';
+          remove.textContent = '×';
+          remove.title = 'Remove from this gallery';
+          remove.setAttribute('aria-label','Remove ' + entry.name + ' from gallery');
+          remove.addEventListener('click', async () => {
+            if (!confirm('Remove ' + entry.name + ' from this gallery? You can restore it later.')) return;
+            hidden.add(entry.id);
+            transferExclusions.add(entry.id);
+            if (library.intro === entry.id) await previewStore.write({...previewRecords,intro:''});
+            for (const key of behaviorClipFields) {
+              if ([entry.id,'clip:' + entry.id].includes(byId(key).value)) byId(key).value = behaviorDefaults[key];
+            }
+            syncBehaviorPreview();
+            saveTransferSelection();
+            await readLibrary();
+          });
+          row.append(choice,oled,remove);
+          item.append(preview,row);
+          list.append(item);
+        }
+        save();
+      }
+
+      byId('gallerySearch').addEventListener('input', () => { page = 0; render(); });
+      byId('galleryFilter').addEventListener('change', () => { page = 0; render(); });
+      byId('galleryPrevious').addEventListener('click', () => { --page; render(); });
+      byId('galleryNext').addEventListener('click', () => { ++page; render(); });
+      byId('galleryRestore').addEventListener('click', async () => { hidden.clear(); save(); await readLibrary(); });
+      byId('galleryPangust').addEventListener('click', () => {
+        for (const clip of library.clips) {
+          if (clip.source === 'Pangust') transferExclusions.delete(clip.id);
+          else transferExclusions.add(clip.id);
+        }
+        document.querySelectorAll('[data-transfer-id]').forEach(input => {
+          input.checked = !transferExclusions.has(input.dataset.transferId);
+        });
+        saveTransferSelection();
+        render();
+        preloadClips();
+      });
+      for (const [id, checked] of [['galleryAll',true],['galleryNone',false]]) {
+        byId(id).addEventListener('click', () => {
+          for (const entry of visible()) {
+            if (checked) transferExclusions.delete(entry.id);
+            else transferExclusions.add(entry.id);
+          }
+          saveTransferSelection();
+          render();
+          preloadClips();
+        });
+      }
+      return {render,save,visible,blob,find:id => index.get(id),isStarter:id => id?.startsWith(starterPack)};
+    }
+
+    onlineGallery = createOnlineGallery([{"id":"pg-gundam","gitBlob":"cf41a3784aaba3aaf06d23d48bafb64a2ae02381","frames":246,"durationMs":16390,"estimate":145486,"name":"Gundam","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/gundam.gif","source":"Pangust"},{"id":"pg-angry","gitBlob":"428c074b5f94d200967f3a98023c09aafcd5863c","frames":43,"durationMs":2580,"estimate":20594,"name":"Tanjiro","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/angry.gif","source":"Pangust"},{"id":"pg-angry2","gitBlob":"f16969b8eeb253f2fdec7614d2bf1b7a18615183","frames":45,"durationMs":2700,"estimate":13400,"name":"Pretentious","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/angry2.gif","source":"Pangust"},{"id":"pg-angry3","gitBlob":"eafe96b57818f863a930d18caeb36f9b4f00a816","frames":57,"durationMs":3420,"estimate":33022,"name":"Purple Flame","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/angry3.gif","source":"Pangust"},{"id":"pg-aot","gitBlob":"09778888340455faf2a349ef9813aae3e8542746","frames":124,"durationMs":7440,"estimate":87782,"name":"Titan","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/aot.gif","source":"Pangust"},{"id":"pg-bee","gitBlob":"2a04b6f8ac63870dc05c1176194c4b161d8f48c7","frames":133,"durationMs":7980,"estimate":36083,"name":"Bee","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/bee.gif","source":"Pangust"},{"id":"pg-cry","gitBlob":"6c721acf652ddc76218e122e65b3df5963da9e48","frames":35,"durationMs":2100,"estimate":13624,"name":"Crying Smile","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/cry.gif","source":"Pangust"},{"id":"pg-cry2","gitBlob":"90c1d014c57477ba511d347d77ab354960fcddf4","frames":64,"durationMs":3840,"estimate":20570,"name":"Crying","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/cry2.gif","source":"Pangust"},{"id":"pg-cuoi-khinh-bi","gitBlob":"22589482ccd11bcf384ff54e9abd59fa53dd952a","frames":36,"durationMs":2160,"estimate":9703,"name":"Awkward Laugh","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/cuoi_khinh_bi.gif","source":"Pangust"},{"id":"pg-chong-mat","gitBlob":"34a3c05e6926b6732d5d9d180c5a48d12283e8e9","frames":93,"durationMs":5580,"estimate":23999,"name":"Rotation","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/chong_mat.gif","source":"Pangust"},{"id":"pg-dasai","gitBlob":"c1b17ed21956ec6660ffe05382e2ac6b218b99d3","frames":98,"durationMs":5880,"estimate":41848,"name":"Spray Paint","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/dasai.gif","source":"Pangust"},{"id":"pg-dasai2","gitBlob":"e930822a18e31f54928b48c7fee9003323235032","frames":65,"durationMs":3900,"estimate":23693,"name":"Dasai","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/dasai2.gif","source":"Pangust"},{"id":"rz-mac-dinh","gitBlob":"6ae46cabee6aef871a0e131610c14659d3609ac5","frames":60,"durationMs":7200,"estimate":8816,"name":"Default","url":"https://raw.githubusercontent.com/rz7mong/mochi-rzmong/8cb22c9a2cb778a36da7e932f3e0717f0771d4f9/firmware/assets/builtin/gif/wajah/default.gif","source":"Related"},{"id":"pg-demon-slayer","gitBlob":"2b8f13a59b514d0705a8944cba5fbbafc804ed93","frames":69,"durationMs":4140,"estimate":17331,"name":"Nezuko","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/demon_slayer.gif","source":"Pangust"},{"id":"pg-den-giao-thong","gitBlob":"11d8a75b05bfed679520cd7b41d4de275e94156d","frames":75,"durationMs":4500,"estimate":25916,"name":"Road Rage","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/den_giao_thong.gif","source":"Pangust"},{"id":"pg-den-pha","gitBlob":"1f08cdb6284395c22fff59324479ab20b61838b5","frames":231,"durationMs":13860,"estimate":91635,"name":"Headlights","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/den_pha.gif","source":"Pangust"},{"id":"pg-devil","gitBlob":"e12cb8fc62e66a82f276f637f176b1b781c4d3a5","frames":34,"durationMs":2040,"estimate":15277,"name":"Cursed Smile","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/devil.gif","source":"Pangust"},{"id":"pg-devil-2","gitBlob":"159a64b79cdcf3e8fbccc25c74947136c4a11ce7","frames":61,"durationMs":3660,"estimate":26371,"name":"Glitch","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/devil_2.gif","source":"Pangust"},{"id":"pg-devil-eyes","gitBlob":"6b0c9e52c7e4e66a636c223004522b0d0a9504a7","frames":70,"durationMs":4200,"estimate":14375,"name":"GTR Rain","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/devil_eyes.gif","source":"Pangust"},{"id":"pg-distracted","gitBlob":"20e2de695edb1bc0e18b6b43f7bcfb042945d086","frames":241,"durationMs":7230,"estimate":76631,"name":"Distracted","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/distracted.gif","source":"Pangust"},{"id":"pg-egg","gitBlob":"cb6eedf5263575c63ac20bbec1a60177258cf8a5","frames":118,"durationMs":7080,"estimate":32472,"name":"Cookie","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/egg.gif","source":"Pangust"},{"id":"pg-gian-du","gitBlob":"f449ad741cd596f6d3725cf173ee898e4d135ce3","frames":37,"durationMs":2220,"estimate":14962,"name":"Angry","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/gian_du.gif","source":"Pangust"},{"id":"pg-yakura","gitBlob":"9309c085af5692b158999e3ece5ac024aca63489","frames":62,"durationMs":3720,"estimate":21608,"name":"Yakura","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/yakura.gif","source":"Pangust"},{"id":"pg-hand-some","gitBlob":"615e3f4c35a556d49682bdc5a18f215b44d0bed1","frames":52,"durationMs":3120,"estimate":16553,"name":"Banana","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/hand_some.gif","source":"Pangust"},{"id":"pg-happy-2","gitBlob":"e242a6430fb4fe6432eb3251de7af5481beadff4","frames":27,"durationMs":1620,"estimate":8207,"name":"Laugh","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/happy_2.gif","source":"Pangust"},{"id":"pg-hat-xi","gitBlob":"9290d27ad4bc0b7bfc4fe17b8c2bb14171af18d7","frames":42,"durationMs":2520,"estimate":8086,"name":"Sneeze","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/hat_xi.gif","source":"Pangust"},{"id":"pg-hat-xi-2","gitBlob":"948583c3b62cbd1f626c4b7aa80441408020a16e","frames":76,"durationMs":4560,"estimate":18344,"name":"Big Sneeze","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/hat_xi_2.gif","source":"Pangust"},{"id":"pg-hehe","gitBlob":"0a9123e395f14c3a131e91198c5e727cb496d129","frames":80,"durationMs":4800,"estimate":17358,"name":"Smirk","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/hehe.gif","source":"Pangust"},{"id":"pg-intro","gitBlob":"471014541dce9156dafffe40f4bd677fd4115c3c","frames":136,"durationMs":4080,"estimate":41817,"name":"Title","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/intro.gif","source":"Pangust"},{"id":"pg-keep-it-up","gitBlob":"99840a68f6c4d3ff30f64b6f03c63a484689c530","frames":70,"durationMs":4200,"estimate":23219,"name":"Keep it up","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/keep_it_up.gif","source":"Pangust"},{"id":"pg-leu-leu","gitBlob":"6b9c124a849d32683f6aa6e0c6d0f2a808832d65","frames":48,"durationMs":2880,"estimate":14210,"name":"Raspberry","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/leu_leu.gif","source":"Pangust"},{"id":"pg-love","gitBlob":"41958ac8dd995a4d81fae1799c93c07ddd322873","frames":67,"durationMs":4020,"estimate":19248,"name":"Love","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/love.gif","source":"Pangust"},{"id":"pg-love2","gitBlob":"f66745c95015b493e9bd239b446553e74d5ed303","frames":50,"durationMs":3000,"estimate":18015,"name":"Dumb Love","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/love2.gif","source":"Pangust"},{"id":"pg-mochi","gitBlob":"4eb67d12d4edfb4e87b2e1fb0f8fb17517160729","frames":120,"durationMs":7200,"estimate":29673,"name":"Neon Sign","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/mochi.gif","source":"Pangust"},{"id":"pg-mochidoo","gitBlob":"a806efc195e449ad526972d44ceaf57bf4fdf4f4","frames":88,"durationMs":5280,"estimate":36402,"name":"MECHA DOC","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/mochidoo.gif","source":"Pangust"},{"id":"pg-music","gitBlob":"3d38f9ad2f551aba2e42d5e455e35c82338e36b0","frames":89,"durationMs":5340,"estimate":16751,"name":"Music","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/music.gif","source":"Pangust"},{"id":"pg-neon","gitBlob":"f7437e5afd133682509de39bfc08464a6a071ec0","frames":75,"durationMs":4500,"estimate":19119,"name":"Neon","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/neon.gif","source":"Pangust"},{"id":"pg-noname","gitBlob":"3722db508e72fbf2001f93abe3032b27bc573112","frames":71,"durationMs":4260,"estimate":33457,"name":"Pinky","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/noname.gif","source":"Pangust"},{"id":"pg-nheo-mat","gitBlob":"e5126d27fed791c21b78a12b0659e9b3e38461fd","frames":106,"durationMs":6360,"estimate":27639,"name":"Distracted 2","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/nheo_mat.gif","source":"Pangust"},{"id":"pg-nhin-ben-phai","gitBlob":"7a23c34d9ae3d5f57782205bfef42fa57e177ee8","frames":65,"durationMs":1950,"estimate":24115,"name":"Look right","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/nhin_ben_phai.gif","source":"Pangust"},{"id":"pg-nhin-ben-trai","gitBlob":"9d5415462048fc802bb0f11f1027f664230c2307","frames":63,"durationMs":1890,"estimate":22758,"name":"Look left","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/nhin_ben_trai.gif","source":"Pangust"},{"id":"pg-nhin-xuong","gitBlob":"86c501bfdcfde92c66fcef5ff0eeb9863c4b1f27","frames":93,"durationMs":2790,"estimate":24768,"name":"Look down","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/nhin_xuong.gif","source":"Pangust"},{"id":"pg-police","gitBlob":"0e98fbe2e44199f5d61a515d3bfbbf8bd2876bd5","frames":68,"durationMs":4080,"estimate":24450,"name":"Police","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/police.gif","source":"Pangust"},{"id":"pg-pong","gitBlob":"ba95b07e9ecd112d4b727cbe80a3a1a5fe5e67c9","frames":179,"durationMs":10740,"estimate":40448,"name":"Pong","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/pong.gif","source":"Pangust"},{"id":"pg-rain","gitBlob":"f25c1b38abe55065b3fecc907b56a49f845f8210","frames":61,"durationMs":3660,"estimate":12716,"name":"Rain","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/rain.gif","source":"Pangust"},{"id":"pg-sakura","gitBlob":"f89fee66c3d53b1d813fe217c0309b137ccc3336","frames":72,"durationMs":4320,"estimate":23200,"name":"Sakura","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/sakura.gif","source":"Pangust"},{"id":"pg-samurai","gitBlob":"5ee37f0e5e83ab848e1f4f4b1c1c260d9f047b3a","frames":59,"durationMs":3540,"estimate":14980,"name":"Blade","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/samurai.gif","source":"Pangust"},{"id":"pg-scared","gitBlob":"656942ee3b122419caabfa3467320088e159d602","frames":31,"durationMs":1860,"estimate":10312,"name":"Accel","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/scared.gif","source":"Pangust"},{"id":"pg-sleepy","gitBlob":"0fb43fa76fe9bdea4e8d2da820cc19db460e00ff","frames":112,"durationMs":6720,"estimate":21843,"name":"Sleepy","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/sleepy.gif","source":"Pangust"},{"id":"pg-smile","gitBlob":"c8fd245e82d34b3886f96f203dff326996815404","frames":32,"durationMs":1920,"estimate":6462,"name":"Smile","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/smile.gif","source":"Pangust"},{"id":"pg-speed","gitBlob":"f1b4571d94f412487d7b7daa167b3d10e7144e25","frames":210,"durationMs":12600,"estimate":55526,"name":"Revs","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/speed.gif","source":"Pangust"},{"id":"pg-star","gitBlob":"885ba0364801ccff56180c26f37629b0f2138308","frames":89,"durationMs":5340,"estimate":33804,"name":"Stars","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/star.gif","source":"Pangust"},{"id":"pg-sung-nuoc","gitBlob":"73cb34453a3aa8833f0752af64f0e54e138ebf5e","frames":53,"durationMs":3180,"estimate":13290,"name":"Hadouken Miss","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/sung_nuoc.gif","source":"Pangust"},{"id":"pg-sung-nuoc-2","gitBlob":"88b2e6b0e00298cf4b2fec0dec702eeef53c6439","frames":48,"durationMs":2880,"estimate":10900,"name":"Hadouken Hit","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/sung_nuoc_2.gif","source":"Pangust"},{"id":"pg-sushi","gitBlob":"e6404cfd6f1f0ef4e898d3e522712b024162e501","frames":93,"durationMs":5580,"estimate":31944,"name":"Sushi","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/sushi.gif","source":"Pangust"},{"id":"pg-turbo","gitBlob":"b3dca828dbdc123ece950f963ef723a8f4e144fb","frames":198,"durationMs":5940,"estimate":83399,"name":"Turbo","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/turbo.gif","source":"Pangust"},{"id":"pg-thong-long","gitBlob":"f400de847cef179b5b1a3c65cf4501fe390d70e4","frames":76,"durationMs":4560,"estimate":21712,"name":"Tsurikawa","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/thong_long.gif","source":"Pangust"},{"id":"pg-thu-nho","gitBlob":"7323d3d4349d4d922b17eeeedd07c96101ff1563","frames":83,"durationMs":2490,"estimate":30577,"name":"Breaking","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/thu_nho.gif","source":"Pangust"},{"id":"pg-up-size-down","gitBlob":"1bfb54acf6e3090489a1fc8fc05bca8543e739f1","frames":60,"durationMs":3600,"estimate":20069,"name":"Upside down","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/up_size_down.gif","source":"Pangust"},{"id":"pg-uwu","gitBlob":"e38b6519d7eee586e5cb5d225fce64c7c967f1ea","frames":96,"durationMs":2880,"estimate":38087,"name":"UwU","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/UwU.gif","source":"Pangust"},{"id":"pg-wheels","gitBlob":"676fd3656e1135807e253bef628735c6b4e29332","frames":75,"durationMs":4500,"estimate":32617,"name":"Equip","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/wheels.gif","source":"Pangust"},{"id":"pg-xi-khoi","gitBlob":"4047bc1eee8435ef610c0b7b9bb38be9eb570a8f","frames":38,"durationMs":2280,"estimate":9869,"name":"Nose Smoke","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/xi_khoi.gif","source":"Pangust"},{"id":"pg-xi-lua","gitBlob":"fdc81cb785e5658675ac498f0fa042f5331f68fc","frames":34,"durationMs":2040,"estimate":16197,"name":"Nose Fire","url":"https://raw.githubusercontent.com/Pangust-code/Mochi-Robot/44f83dbf8ba795115315cf7f2afd4689579775d8/recursos/gifs/xi_lua.gif","source":"Pangust"},{"id":"rz-speed2","gitBlob":"d8b291afd4356693049e78695160f20eee471ebd","frames":9,"durationMs":1080,"estimate":1545,"name":"Speed 2","url":"https://raw.githubusercontent.com/rz7mong/mochi-rzmong/8cb22c9a2cb778a36da7e932f3e0717f0771d4f9/firmware/assets/builtin/gif/mobil/speed_2.gif","source":"Related"},{"id":"rz-car","gitBlob":"5b421179bed06141e0526275f36be7875512eff0","frames":4,"durationMs":1200,"estimate":801,"name":"Car","url":"https://raw.githubusercontent.com/rz7mong/mochi-rzmong/8cb22c9a2cb778a36da7e932f3e0717f0771d4f9/firmware/assets/builtin/gif/mobil/car.gif","source":"Related"},{"id":"rz-lb","gitBlob":"9688270cdc20cf02dd723b523bdf20b082e134da","frames":4,"durationMs":1200,"estimate":512,"name":"LB","url":"https://raw.githubusercontent.com/rz7mong/mochi-rzmong/8cb22c9a2cb778a36da7e932f3e0717f0771d4f9/firmware/assets/builtin/gif/mobil/lb.gif","source":"Related"},{"id":"rz-lb-intro","gitBlob":"1e3d7ca3f57c114492e8a7747f3d324c0d111586","frames":4,"durationMs":1200,"estimate":806,"name":"LB Intro","url":"https://raw.githubusercontent.com/rz7mong/mochi-rzmong/8cb22c9a2cb778a36da7e932f3e0717f0771d4f9/firmware/assets/builtin/gif/mobil/lb_intro.gif","source":"Related"},{"id":"rz-lb-star","gitBlob":"1d594333806fea213257068763e101f15d45bafa","frames":7,"durationMs":840,"estimate":1305,"name":"LB Star","url":"https://raw.githubusercontent.com/rz7mong/mochi-rzmong/8cb22c9a2cb778a36da7e932f3e0717f0771d4f9/firmware/assets/builtin/gif/mobil/lb_star.gif","source":"Related"},{"id":"rz-speed3","gitBlob":"5f4d43436fddfa0bd8d46379598bc9b1ebce8f1e","frames":9,"durationMs":1080,"estimate":1757,"name":"Speed 3","url":"https://raw.githubusercontent.com/rz7mong/mochi-rzmong/8cb22c9a2cb778a36da7e932f3e0717f0771d4f9/firmware/assets/builtin/gif/mobil/speed_3.gif","source":"Related"}]);
+
+    // Offsets and lengths are valid only for the SHA-256-verified assets-v1 release.
+    const themeZipFiles = [
+      {
+        id:'rz-addon-intro-3', name:'Intro 3', path:'gif/intro/intro_3.gif',
+        offset:6581322, compressed:3553, size:3891,
+        sha256:'13b757ca015f9f9988762f584b78497ce7e0f2081fb937f3c8980902577e6d41'
+      },
+      {
+        id:'rz-addon-yelling', name:'Yelling', path:'gif/wajah/yelling.gif',
+        offset:20323068, compressed:4000, size:9642,
+        sha256:'0da4bcf1dbbfac2b291153a8c253f3f40a30c95c6f7abb66bb2a8fac92697146'
+      }
+    ];
+    const themeZipAlternates = [
+      {id:'rz-addon-happy', name:'Happy (RZ)', path:'gif/wajah/happy.gif', offset:15817349, compressed:461264, size:464867, sha256:'9e13f0bf314fe27810366840d981718d3a032ac8abb5f893e3172f1a7938374e'},
+      {id:'rz-addon-love', name:'Love (RZ)', path:'gif/wajah/love.gif', offset:17377969, compressed:495983, size:497926, sha256:'8d47a9709905c21c54aa2d1825cc19606c15caeb9653adccaffe0cabe8976347'},
+      {id:'rz-addon-sleepy', name:'Sleepy (RZ)', path:'gif/wajah/sleepy.gif', offset:18935363, compressed:79029, size:83524, sha256:'9c358c97962e5df3e3c9fb74fbf33f052e44413ff855dc7d57708f836158f1ea'},
+      {id:'rz-addon-smile', name:'Smile (RZ)', path:'gif/wajah/smile.gif', offset:19541101, compressed:188589, size:189779, sha256:'5e7e19417fbf5c4992b1a1e449526c33c9bc0e7574869a451b56eed9301eb300'},
+      {id:'rz-addon-revs', name:'Revs (RZ)', path:'gif/mobil/revs.gif', offset:7868951, compressed:105772, size:111053, sha256:'619875c74c3a0e0436bc3c2de6513d484300928a2dd8d5753fb9d107fd1dcc20'},
+      {id:'rz-addon-headlights', name:'Headlights (RZ)', path:'gif/mobil/headlights.gif', offset:7574857, compressed:283391, size:290896, sha256:'7a20ca5b39a43d22a2d3c29c083764c4f1aa72ae39035a8786f2512079e9e6be'},
+      {id:'rz-addon-turbo', name:'Turbo (RZ)', path:'gif/mobil/turbo.gif', offset:8513104, compressed:437644, size:440196, sha256:'69f0711ed490896098b4bd6fb082b9e509b5f43d632c404c0ad36efc753ad5e7'},
+      {id:'rz-addon-intro', name:'Intro (RZ)', path:'gif/intro/intro.gif', offset:3156056, compressed:381476, size:385537, sha256:'a1decae6906645a3932616c262a39a78bad960c1ee4cf2e9972a7fd0e5a48e7c'}
+    ];
+
+    async function themeZipDigest(bytes) {
+      const hash = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function readThemeZip(file, includeAlternates = false) {
+      const wrongArchive = 'Choose the original mochi-themes.zip from the link above. This file differs from the verified release.';
+      if (file.size !== 21387426) throw new Error(wrongArchive);
+      const bytes = await file.arrayBuffer();
+      if (await themeZipDigest(bytes) !== '01a0d9ac9bb103889e092bbe02a710ce499b392ec5dc7728f63a5ff2b02b50d9') {
+        throw new Error(wrongArchive);
+      }
+      const header = new DataView(bytes);
+      const clips = [];
+      const entries = includeAlternates ? [...themeZipFiles, ...themeZipAlternates] : themeZipFiles;
+      for (const entry of entries) {
+        const {offset, path, compressed, size, sha256, id, name} = entry;
+        const nameLength = header.getUint16(offset + 26, true);
+        const extraLength = header.getUint16(offset + 28, true);
+        const actualPath = new TextDecoder().decode(new Uint8Array(bytes, offset + 30, nameLength));
+        if (header.getUint32(offset, true) !== 0x04034b50 || header.getUint16(offset + 8, true) !== 8 || actualPath !== path) {
+          throw new Error(wrongArchive);
+        }
+        const start = offset + 30 + nameLength + extraLength;
+        const data = new Blob([new Uint8Array(bytes, start, compressed)]);
+        let inflate;
+        try { inflate = new DecompressionStream('deflate-raw'); }
+        catch { throw new Error('Open Studio in a current Chrome or Edge browser to read the ZIP.'); }
+        const gif = await new Response(data.stream().pipeThrough(inflate)).arrayBuffer();
+        if (gif.byteLength !== size || await themeZipDigest(gif) !== sha256) throw new Error(wrongArchive);
+        clips.push({id,name,file:new File([gif], name + '.gif', {type:'image/gif'})});
+      }
+      return clips;
+    }
+
+    async function addThemeZip(file, includeAlternates = false) {
+      const clips = await readThemeZip(file, includeAlternates);
+      const existing = new Set(previewRecords.clips.map(clip => clip.id));
+      const missing = clips.filter(clip => !existing.has(clip.id));
+      const over = storedClipCount() + missing.length - maxClips;
+      if (over > 0) throw new Error('Free ' + over + ' more animation slot' + (over === 1 ? '' : 's') + ' and try again.');
+      try {
+        for (const clip of missing) await addLibraryClip(clip.file, clip.name, Infinity, clip.id);
+      } catch (error) {
+        await readLibrary();
+        throw error;
+      }
+      for (const clip of clips) transferExclusions.delete(clip.id);
+      saveTransferSelection();
+      return (includeAlternates ? 'All 10 theme GIFs' : 'Intro 3 and Yelling') + ' are in your library and selected for the ESP.';
+    }
+
+    const archiveInput = byId('archiveFile');
+    const archiveAdd = byId('archiveAdd');
+    const archiveExtras = byId('archiveExtras');
+    archiveExtras.addEventListener('change', () => {
+      archiveAdd.textContent = archiveExtras.checked ? 'Add 10 GIFs' : 'Add 2 GIFs';
+      feedback(archiveStatus, '');
+    });
+    const archiveStatus = byId('archiveFeedback');
+    archiveInput.addEventListener('change', () => {
+      archiveAdd.disabled = !archiveInput.files.length;
+      feedback(archiveStatus, '');
+    });
+    archiveAdd.addEventListener('click', async () => {
+      const file = archiveInput.files[0];
+      if (!file) return;
+      if (libraryBusy || !library.available) return feedback(archiveStatus, 'Wait for the animation library to finish loading and retry.', true);
+      archiveInput.disabled = archiveAdd.disabled = archiveExtras.disabled = true;
+      feedback(archiveStatus, 'Checking the ZIP and preparing the selected GIFs…');
+      try {
+        await libraryAction('Checking the ZIP…', () => addThemeZip(file, archiveExtras.checked));
+        const failed = libraryFeedback.classList.contains('error');
+        feedback(archiveStatus, libraryFeedback.textContent, failed);
+        if (!failed) archiveInput.value = '';
+      } finally {
+        archiveInput.disabled = archiveExtras.disabled = false;
+        archiveAdd.disabled = !archiveInput.files.length;
+      }
+    });
+
+    function usbPlaylistCrc32(binary) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < binary.length; ++i) {
+    crc ^= binary.charCodeAt(i);
+    for (let bit = 0; bit < 8; ++bit) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+  }
+  return ((~crc) >>> 0).toString(16);
+}
+
+async function transferUsbPlaylist(port, setup, signal, report) {
+  const ids = [...new Set(setup.playlist)];
+  if (!ids.length) throw new Error('Select at least one GIF for the playlist.');
+  const clips = new Map(setup.clips.map(clip => [clip.id, clip]));
+  if (setup.intro && !ids.includes(setup.intro)) ids.push(setup.intro);
+  if (ids.some(id => !/^[a-z0-9-]{1,32}$/.test(id) || !clips.has(id))) {
+    throw new Error('A selected GIF is missing. Refresh the library and try again.');
+  }
+
+  const session = (crypto.getRandomValues(new Uint32Array(1))[0] || 1).toString(16).padStart(8, '0');
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const writer = port.writable.getWriter();
+  const reader = port.readable.getReader();
+  let sequence = 0;
+  let pending;
+  let ended;
+  let committed = false;
+
+  // Use one continuous reader so that a timed-out request never strands a
+  // second reader on the same stream. Discard boot output and unrelated logs.
+  const listening = (async () => {
+    let buffer = '';
+    try {
+      while (true) {
+        const {value, done} = await reader.read();
+        if (done) throw new Error('Mochi disconnected. Reconnect and send the playlist again.');
+        const lines = (buffer + decoder.decode(value, {stream:true})).split('\n');
+        buffer = lines.pop().slice(-512);
+        for (const line of lines) {
+          if (pending && line.startsWith(pending.prefix)) {
+            pending.finish(null, line.slice(pending.prefix.length).trim());
+          }
+        }
+      }
+    } catch (error) {
+      ended = error;
+      pending?.finish(error);
+    }
+  })();
+
+  async function request(command, timeout = 5000) {
+    const prefix = '@' + session + ' ' + (++sequence) + ' ';
+    const bytes = encoder.encode(prefix + command + '\n');
+    const attempts = command === 'BEGIN' ? 5 : 3;
+    for (let attempt = 0; attempt < attempts; ++attempt) {
+      signal.throwIfAborted();
+      if (ended) throw ended;
+      const answer = await new Promise((resolve, reject) => {
+        const finish = (error, response) => {
+          if (pending?.finish !== finish) return;
+          clearTimeout(timer);
+          signal.removeEventListener('abort', cancel);
+          pending = null;
+          if (error) reject(error);
+          else resolve(response);
+        };
+        const cancel = () => finish(signal.reason);
+        const timer = setTimeout(() => finish(null, null), timeout);
+        pending = {prefix, finish};
+        signal.addEventListener('abort', cancel, {once:true});
+        writer.write(bytes).catch(error => finish(error));
+      });
+      if (answer === 'OK' || answer === 'SKIP') return answer;
+      if (answer?.startsWith('ERR ')) throw new Error(answer.slice(4));
+    }
+    throw new Error(command === 'BEGIN'
+      ? 'No response from Mochi Studio. Check the port and install firmware 1.2 or later.'
+      : 'The USB transfer timed out. Reconnect and send the same playlist to resume.');
+  }
+
+  let skipped = 0;
+  try {
+    await request('BEGIN', 1800);
+    for (const [index, id] of ids.entries()) {
+      const role = id === setup.intro ? (setup.playlist.includes(id) ? 'B' : 'I') : 'P';
+      const {data} = clips.get(id);
+      const binary = atob(data);
+      report(index, ids.length, 'Checking GIF ' + (index + 1) + ' of ' + ids.length + '…');
+      const result = await request('FILE ' + role + ' ' + id + ' ' + binary.length + ' ' + usbPlaylistCrc32(binary));
+      if (result === 'SKIP') {
+        skipped++;
+        continue;
+      }
+      for (let offset = 0; offset < data.length; offset += 192) {
+        if (offset % 6144 === 0) report(index + offset / data.length, ids.length, 'Sending GIF ' + (index + 1) + ' of ' + ids.length + '…');
+        await request('DATA ' + data.slice(offset, offset + 192), 2500);
+      }
+      await request('END');
+    }
+    report(ids.length, ids.length, 'Saving the playlist on Mochi…');
+    await request('COMMIT');
+    committed = true;
+    return 'Playlist saved on Mochi. ' + (ids.length - skipped) + ' transferred, ' + skipped + ' already on device.';
+  } finally {
+    if (!committed && !ended) {
+      const abort = encoder.encode('@' + session + ' ' + (++sequence) + ' ABORT\n');
+      await Promise.race([writer.write(abort).catch(() => {}), new Promise(resolve => setTimeout(resolve, 500))]);
+    }
+    await reader.cancel().catch(() => {});
+    await listening;
+    reader.releaseLock();
+    writer.releaseLock();
+  }
+}
+
+function initializeUsbPlaylist() {
+  const send = byId('sendUsbPlaylist');
+  if (!send) return;
+  const cancel = byId('cancelUsbPlaylist');
+  const status = byId('usbPlaylistStatus');
+  const progress = byId('usbPlaylistProgress');
+  if (!globalThis.isSecureContext || !navigator.serial?.requestPort) {
+    send.disabled = true;
+    feedback(status, 'Open the hosted Studio in desktop Chrome or Edge for USB transfer.');
+    return;
+  }
+  send.addEventListener('click', async () => {
+    if (!selectedTransferIds().length) return feedback(status, 'Select one or more GIFs first.', true);
+    const controller = new AbortController();
+    send.disabled = true;
+    let port;
+    let opened = false;
+    try {
+      feedback(status, 'Choose the USB port for your Mochi.');
+      port = await navigator.serial.requestPort();
+      cancel.hidden = false;
+      cancel.onclick = () => controller.abort();
+      feedback(status, 'Preparing the selected GIFs…');
+      const setup = JSON.parse(await (await createTransferBlob()).text());
+      controller.signal.throwIfAborted();
+      await port.open({baudRate:115200, bufferSize:4096});
+      opened = true;
+      feedback(status, 'Checking Mochi Studio firmware…');
+      const message = await transferUsbPlaylist(port, setup, controller.signal, (done, total, label) => {
+        progress.hidden = false;
+        progress.max = total;
+        progress.value = done;
+        cancel.hidden = done === total;
+        feedback(status, label);
+      });
+      feedback(status, message);
+    } catch (error) {
+      if (error.name === 'NotFoundError') feedback(status, 'No USB port selected.');
+      else if (controller.signal.aborted) feedback(status, 'Transfer canceled. Send the same selection to resume.');
+      else feedback(status, error.message || 'USB unavailable. Close the serial monitor and try again.', true);
+    } finally {
+      if (opened) await port.close().catch(() => {});
+      cancel.onclick = null;
+      progress.hidden = cancel.hidden = true;
+      send.disabled = false;
+    }
+  });
+}
 
     initializeMochiFlasher();
+    initializeUsbPlaylist();
     start();
   </script>
 </body>
