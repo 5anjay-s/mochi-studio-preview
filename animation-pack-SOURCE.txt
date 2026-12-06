@@ -1,0 +1,23 @@
+Mochi Studio animation sources
+
+Dumirror_Robo by Vida Khoshpey. Copyright (c) 2026 VIDA KHOSHPEY.
+The original GIF files and the license are provided by the Dumirror_Robo project under the MIT License. See LICENSE.
+The upstream README describes the facial artwork as independently developed.
+
+Repository https://github.com/VIDAKHOSHPEY22/Dumirror_Robo
+Pinned commit 2e8be1b208d6814ec58da3f5646da987da98d0c5
+Artwork directory https://github.com/VIDAKHOSHPEY22/Dumirror_Robo/tree/2e8be1b208d6814ec58da3f5646da987da98d0c5/images/animations
+Originality and license https://github.com/VIDAKHOSHPEY22/Dumirror_Robo/blob/2e8be1b208d6814ec58da3f5646da987da98d0c5/README.md#inspiration-and-originality
+
+SHA-256 checksums for the original bytes
+d495e37957bd90943b22cd186a9f327d4acbdd505a35f5daa5d0e9e3eaf10820  sneeze.gif
+38e0dace15459cac10fffde12dc6d7751e11509a4788ba501e8c7007ba3b9735  blink.gif
+ddab4c6fbc87bdec31c9d10b0cbd45095dffde662f17cb0fc7765bfb85acc7de  look_left.gif
+09937fdd915eadae9077be88d3abd0493c1538cb12bd7e3464b08dcf4029f174  look_right.gif
+dffd9465bd382120acf19640ef9aa15b6d27d0aec5a3feb0f61b3efca2c6ce1d  smile_big.gif
+12769d59475c21b588a27d32b9638c9cb799133bbccf33b7683085b46e67bb33  heartbeat.gif
+4d130a240308e7d00c573d37b2d44beea0b23cd7153596a2638b7bb134670740  sleep_breath.gif
+cae39c8a5e294b6e48f53b8032157e960d4e0be58ffd67661e991c90717fd965  wake_up.gif
+aa0d40d04fc204d6cf1a082bc5eeb89f260edb001d2738d8ccf899c501bdd6db  hiccup.gif
+6a0016828f60ee993ee58cda4f849404d1d716d072bff260ff1429e6f0ef3581  chew.gif
+7ad48ac5c01cc617a4f40c0a63cec7203b1506519bcf6770b951549ed2eefa2a  LICENSE

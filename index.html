@@ -1,104 +1,163 @@
 <!doctype html>
-<html lang="en" data-mochi-mode="preview">
+<html lang="en" data-mochi-mode="preview" data-mochi-stock-intro="pack-cb34af446cb92c2f4e-10" data-mochi-pack="./animation-pack.mochipack">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080e14">
   <title>Mochi Studio</title>
   <style>
-    :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#231d33;background:#f4f1fa;line-height:1.5;--accent:#5940a6;--muted:#635b72;--line:#e5def0;--card:#fff;--good:#236353;--danger:#9d2347}
-    *{box-sizing:border-box}
-    body{margin:0}
-    button,input,select{font:inherit}
-    button,select{cursor:pointer}
-    :disabled{cursor:default;opacity:.66}
-    :focus-visible{outline:2px solid #7757d5;outline-offset:3px}
-    [hidden]{display:none!important}
-    header{border-bottom:1px solid var(--line);background:#fbf9ff}
-    .bar,.layout{width:min(1080px,calc(100% - 48px));margin-inline:auto}
-    .bar{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-    .brand{display:flex;align-items:center;gap:10px;font-weight:760;letter-spacing:-.025em}
-    .mark{width:31px;height:31px;border-radius:10px;background:#5940a6;position:relative}
-    .mark::before,.mark::after{content:"";position:absolute;top:11px;width:4px;height:8px;border-radius:4px;background:#f0ddff}
-    .mark::before{left:9px}.mark::after{right:9px}
-    .indicator{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:20px;background:#eee8f8;color:#534169;font-size:.79rem;font-weight:650;white-space:nowrap}
-    .indicator::before{content:"";display:block;background:#8c72c0;border-radius:100%;width:7px;height:7px}
-    .indicator.online{background:#e3f2ed;color:var(--good)}.indicator.online::before{background:#398574}
-    .layout{display:grid;grid-template-columns:minmax(300px,.83fr) minmax(380px,1.17fr);gap:25px;margin-block:34px 42px;align-items:start}
-    .column{min-width:0;display:grid;gap:20px}
-    .preview{padding:25px;border-radius:23px;background:#1e192e;color:#f0e9ff;box-shadow:0 16px 34px #30234a19}
-    h1,h2,p{margin:0}
-    h1,h2{line-height:1.2;letter-spacing:-.032em}
-    h1{font-size:1.55rem}h2{font-size:1.27rem}
-    .preview-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin-bottom:19px}
-    .preview-tag{color:#d2c2f3;background:#3b2e56;border-radius:14px;padding:3px 9px;font-size:.73rem;white-space:nowrap}
-    .shell{display:grid;justify-items:center;padding:17px 10px 12px;border:1px solid #625376;border-radius:23px;background:linear-gradient(150deg,#4b3d63,#2d243e 68%);box-shadow:inset 0 1px #84749a,0 12px 21px #100d18}
-    .screen{width:min(100%,304px);aspect-ratio:1.9;border-radius:12px;background:#11101d;border:2px solid #140e20;display:block}
-    #originalGifPreview{object-fit:contain}
-    .led{display:block;width:5px;height:5px;margin-top:9px;border-radius:50%;background:#bda5f7;box-shadow:0 0 8px #b998ff}
-    .preview-footer{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:21px}
-    .preview-actions,.clip-actions,.library-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-    .preview-footer p{font-size:.79rem;color:#d2c2ee}
-    .preview-footer button{border-color:#796496;color:#f4ebff;background:#352943}
-    .preview-footer button:hover{background:#48385d}
-    .card{padding:23px 25px 25px;background:var(--card);border:1px solid var(--line);border-radius:21px;box-shadow:0 7px 20px #41276208}
-    .subtitle,.hint,.feedback,.connection{color:var(--muted);font-size:.85rem}
-    .subtitle{margin-top:6px;margin-bottom:16px}
-    .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-    .field{min-width:0;display:grid;align-content:start;gap:5px}
-    .wide{grid-column:1 / -1}
-    label{font-size:.84rem;font-weight:670}
-    input,select{width:100%;min-height:41px;border:1px solid #d9d0e9;border-radius:9px;background:#fdfcff;color:inherit;padding:7px 10px}
-    input::placeholder{color:#746980}
-    .hint{margin-top:2px;font-size:.77rem}
-    .buttons{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:18px}
-    button{min-height:38px;border:1px solid #d5c8ea;border-radius:9px;padding:6px 13px;background:#f7f2fd;color:#493284;font-size:.83rem;font-weight:700;transition:background .15s ease}
-    button:hover:not(:disabled){background:#ede5f9}
-    button.primary{border-color:var(--accent);background:var(--accent);color:white}
-    button.primary:hover:not(:disabled){background:#493285}
-    .feedback{margin-top:9px;min-height:1.27em;overflow-wrap:anywhere}
-    .feedback.error{color:var(--danger)}
-    .status-grid{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:11px 0 17px;font-size:.85rem}
-    dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
-    .network-scan{display:flex;align-items:end;gap:9px;margin-bottom:14px}
-    .network-scan .field{flex:1}
-    .network-scan button{min-height:41px}
-    .network-form{padding-top:14px;border-top:1px solid var(--line)}
-    .library-head{justify-content:space-between}
-    .library-forms{display:grid;gap:16px}
-    .startup-form{display:flex;align-items:end;gap:9px}
-    .startup-form .field{flex:1}
-    .startup-form button{min-height:41px}
-    .clip-list{list-style:none;padding:0;margin:16px 0 0}
-    .clip-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0}
-    .clip-sources{border-top:1px solid var(--line);margin-top:16px;padding-top:13px;font-size:.84rem}
-    .clip-sources summary{cursor:pointer;font-weight:650}
-    .clip-sources ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:6px 12px;list-style:none;margin:10px 0 0;padding:0}
-    .clip-sources a{color:#493284;overflow-wrap:anywhere;text-underline-offset:3px}
-    .clip-name{font-weight:670;overflow-wrap:anywhere}
-    .clip-actions button{min-height:34px;padding-inline:10px}
-    button.danger{color:var(--danger)}
-    @media(max-width:760px){.layout{width:min(560px,calc(100% - 30px));grid-template-columns:1fr;gap:17px;margin-top:18px}.bar{width:calc(100% - 30px);min-height:58px}.column{gap:17px}}
-    @media(max-width:430px){.card,.preview{padding:17px}.field-grid{grid-template-columns:1fr}.preview-footer{margin-top:17px}.network-scan{align-items:stretch;flex-direction:column}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+    :root {
+      color-scheme:dark;
+      --bg:#080e14; --card:#101922; --surface:#0c141d; --line:#283847;
+      --ink:#edf7f9; --muted:#a5b6c4; --accent:#79f0d2; --good:#79f0d2; --danger:#ffa8ae;
+      --mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
+      font: 15px/1.5 "Aptos","Segoe UI",system-ui,sans-serif;
+      background:var(--bg);color:var(--ink);
+    }
+    * {box-sizing:border-box}
+    body {margin:0;background:radial-gradient(ellipse at 24% 0,#11242a 0,transparent 37%),var(--bg)}
+    button,input,select {font:inherit}
+    button,select {cursor:pointer}
+    :disabled {cursor:default;opacity:.55}
+    :focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+    [hidden] {display:none!important}
+    a {color:var(--accent)}
+    header {position:sticky;top:0;z-index:5;border-bottom:1px solid #243744;background:#0a1219f5;backdrop-filter:blur(16px)}
+    .bar,.layout {width:min(1260px,calc(100% - 60px));margin-inline:auto}
+    .bar {min-height:69px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+    .brand {display:flex;align-items:center;gap:11px;font-size:1.16rem;font-weight:780;letter-spacing:-.05em;white-space:nowrap}
+    .mark {width:32px;height:32px;border-radius:9px;background:#153a38;border:1px solid #327067;position:relative;box-shadow:0 0 19px #7af0d224}
+    .mark::before,.mark::after {content:"";position:absolute;top:10px;width:4px;height:9px;border-radius:4px;background:var(--accent)}
+    .mark::before {left:8px}.mark::after {right:8px}
+    .nav-links {display:flex;gap:5px;flex-wrap:wrap}
+    .nav-links a {color:var(--muted);padding:7px 11px;border-radius:6px;font-size:.84rem;text-decoration:none}
+    .nav-links a:hover {background:#182930;color:#e3fff8}
+    .indicator,.preview-tag {
+      display:inline-flex;align-items:center;gap:7px;padding:5px 9px;
+      border:1px solid #375653;border-radius:6px;background:#14272a;color:#a4eddf;
+      font: .7rem/1.4 var(--mono);white-space:nowrap;
+    }
+    .indicator::before {content:"";display:block;background:#71c1d0;border-radius:50%;width:6px;height:6px}
+    .indicator.online::before {background:var(--accent);box-shadow:0 0 8px #79f0d28c}
+    .layout {display:grid;grid-template-columns:minmax(320px,.92fr) minmax(420px,1.08fr);gap:25px;margin-block:33px 65px;align-items:start}
+    .column {min-width:0;display:grid;gap:18px}
+    .preview,.card {border:1px solid var(--line);border-radius:14px;min-width:0}
+    .preview {position:sticky;top:94px;padding:25px;background:#0d1720;box-shadow:0 20px 60px #0006}
+    h1,h2,h3,p {margin:0}
+    h1,h2,h3 {line-height:1.18;letter-spacing:-.035em}
+    h1 {font-size:clamp(1.42rem,2.4vw,2rem)} h2 {font-size:1.35rem} h3 {font-size:1rem}
+    .preview-head {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+    .preview-tag {text-transform:uppercase;color:#9edfd3;letter-spacing:.035em}
+    .shell {
+      display:grid;justify-items:center;padding:25px 17px 17px;border:1px solid #405661;border-radius:15px;
+      background:linear-gradient(150deg,#2a3a43,#15232a 65%);
+      box-shadow:inset 0 1px #67808b,0 14px 24px #0008;
+    }
+    .screen {
+      width:min(100%,392px);aspect-ratio:320/168;border-radius:9px;background:#020809;
+      border:2px solid #050b0e;box-shadow:0 0 0 1px #344850;display:block;
+    }
+    #originalGifPreview {object-fit:contain}
+    .led {display:block;width:5px;height:5px;margin-top:16px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px #79f0d2}
+    .preview-specs {display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:19px;padding-bottom:13px;border-bottom:1px solid var(--line);color:#91b3b8;font:.69rem/1.5 var(--mono)}
+    .preview-footer {display:grid;gap:12px;margin-top:14px}
+    .preview-actions,.clip-actions,.library-head {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+    .preview-footer p {font-size:.79rem;color:var(--muted)}
+    .card {padding:24px;background:var(--card);scroll-margin-top:90px}
+    .subtitle,.hint,.feedback,.connection {color:var(--muted);font-size:.85rem}
+    .subtitle {margin-top:7px;margin-bottom:19px}
+    .field-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .field {min-width:0;display:grid;align-content:start;gap:6px}
+    .wide {grid-column:1 / -1}
+    label {font-size:.84rem;font-weight:650}
+    input,select {width:100%;min-height:41px;border:1px solid #334655;border-radius:7px;background:var(--surface);color:inherit;padding:7px 10px}
+    input::placeholder {color:#8297a7}
+    input[type="checkbox"] {width:17px;height:17px;min-height:0;margin:0;accent-color:var(--accent)}
+    input[type="file"] {font-size:.79rem;padding:5px 8px}
+    input::file-selector-button {margin-right:8px;padding:4px 9px;border:1px solid var(--line);border-radius:4px;background:#213441;color:var(--ink);font:inherit}
+    .hint {margin-top:3px;font-size:.79rem}
+    .buttons {display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:16px}
+    button {min-height:38px;border:1px solid #3a535b;border-radius:7px;padding:6px 13px;background:#182a32;color:#d6f4ef;font-size:.83rem;font-weight:700;transition:background .15s ease}
+    button:hover:not(:disabled) {background:#24404a}
+    button.primary {border-color:var(--accent);background:var(--accent);color:#092723}
+    button.primary:hover:not(:disabled) {background:#a6ffe8}
+    .feedback {margin-top:9px;overflow-wrap:anywhere}
+    .feedback:empty {display:none}
+    .feedback.error {color:var(--danger)}
+    .subsection {padding-top:19px;margin-top:20px;border-top:1px solid var(--line)}
+    .status-grid {display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:11px 0 17px;font-size:.85rem}
+    dt {color:var(--muted)} dd {margin:0;overflow-wrap:anywhere}
+    .network-scan,.startup-form {display:flex;align-items:end;gap:9px}
+    .network-scan {margin-bottom:14px}
+    .network-scan .field,.startup-form .field {flex:1}
+    .network-scan button,.startup-form button {min-height:41px}
+    .network-form {padding-top:14px;border-top:1px solid var(--line)}
+    .library-head {justify-content:space-between}
+    .library-forms {display:grid;gap:16px}
+    .clip-list {list-style:none;padding:0;margin:16px 0 0}
+    .clip-list li {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:9px 0}
+    .clip-identity {display:flex;align-items:center;gap:10px;min-width:0}
+    .clip-thumb {width:74px;aspect-ratio:2;border:1px solid var(--line);border-radius:5px;background:#020809;object-fit:contain;image-rendering:pixelated}
+    .clip-name {font-weight:670;overflow-wrap:anywhere}
+    .clip-actions button {min-height:34px;padding-inline:10px}
+    .transfer-choice {display:inline-flex;align-items:center;gap:6px;margin-inline:0 5px;color:#a9d7d0;cursor:pointer}
+    .clip-sources {border-top:1px solid var(--line);margin-top:16px;padding-top:13px;font-size:.84rem}
+    .clip-sources summary {cursor:pointer;font-weight:650}
+    .clip-sources ul {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:6px 12px;list-style:none;margin:10px 0 0;padding:0}
+    .clip-sources a {overflow-wrap:anywhere;text-underline-offset:3px}
+    button.danger {color:var(--danger)}
+    @media(max-width:940px) {
+      .bar,.layout {width:calc(100% - 34px)}
+      .layout {grid-template-columns:minmax(260px,.86fr) minmax(365px,1.14fr);gap:16px}
+      .card,.preview {padding:19px}
+    }
+    @media(max-width:705px) {
+      .bar,.layout {width:min(550px,calc(100% - 28px))}
+      .bar {flex-wrap:wrap;gap:5px 12px;padding:10px 0}
+      .nav-links {order:3;flex-basis:100%;gap:2px}
+      .nav-links a {padding:5px 8px}
+      .layout {grid-template-columns:minmax(0,1fr);margin-top:16px}
+      .preview {position:static}
+      .card {scroll-margin-top:112px}
+    }
+    @media(max-width:420px) {
+      .card,.preview {padding:15px}
+      .field-grid {grid-template-columns:minmax(0,1fr)}
+      .startup-form,.network-scan {align-items:stretch;flex-direction:column}
+      .shell {padding:15px 11px 13px}
+    }
+    @media(prefers-reduced-motion:reduce) {*,*::before,*::after{transition:none!important}}
   </style>
 </head>
 <body>
   <header>
     <div class="bar">
       <div class="brand"><span class="mark" aria-hidden="true"></span>Mochi Studio</div>
+      <nav class="nav-links" aria-label="Studio panels">
+        <a href="#settingsPanel">Playback</a>
+        <a href="#libraryPanel">Animations</a>
+        <a href="#hardwarePanel">Hardware</a>
+        <a href="#connectionsPanel">Connections</a>
+        <a href="#flasherPanel">Flash ESP</a>
+      </nav>
       <span class="indicator" id="connection">Checking device</span>
     </div>
   </header>
   <main class="layout">
     <section class="preview" aria-labelledby="previewHeading">
       <div class="preview-head">
-        <h1 id="previewHeading">Device preview</h1><span class="preview-tag" id="previewMode">Animation</span>
+        <h1 id="previewHeading">Display preview</h1><span class="preview-tag" id="previewMode">Animation</span>
       </div>
       <div class="shell">
         <canvas class="screen" id="screen" width="320" height="168" aria-label="Illustration of the selected device view"></canvas>
         <img class="screen" id="originalGifPreview" alt="" hidden>
         <span class="led" aria-hidden="true"></span>
+      </div>
+      <div class="preview-specs">
+        <span id="previewDisplayChip">SSD1306</span>
+        <span id="previewResolution">128 × 64</span>
+        <span id="previewDisplayBus">I²C · 0x3C</span>
       </div>
       <div class="preview-footer">
         <p id="previewNote">Reflects changes as you edit.</p>
@@ -109,8 +168,8 @@
       </div>
     </section>
     <div class="column">
-      <section class="card" aria-labelledby="settingsHeading">
-        <h2 id="settingsHeading">Your Mochi</h2>
+      <section class="card" id="settingsPanel" aria-labelledby="settingsHeading">
+        <h2 id="settingsHeading">Playback</h2>
         <p class="subtitle" id="settingsIntro">Personalize the greeting, clock, animation, and sound.</p>
         <form id="settingsForm" aria-describedby="settingsIntro">
           <div class="field-grid">
@@ -145,7 +204,7 @@
               </select>
             </div>
             <div class="field">
-              <label for="pace">Animation speed</label>
+              <label for="pace">Built-in animation speed</label>
               <select id="pace" name="pace">
                 <option value="calm">Calm</option><option value="normal" selected>Normal</option><option value="fast">Fast</option>
               </select>
@@ -164,8 +223,75 @@
           <p class="hint" id="soundHint" hidden>No audio output is configured on this device.</p>
           <p class="feedback" id="settingsFeedback" role="status"></p>
         </form>
+        <form class="subsection" id="behaviorForm">
+          <h3>Startup and clock</h3>
+          <p class="subtitle">Choose what appears after the intro and how long each view stays on screen.</p>
+          <div class="field-grid">
+            <div class="field">
+              <label for="timeGreeting">Startup greeting</label>
+              <select id="timeGreeting" name="timeGreeting"><option value="1">Based on local time</option><option value="0">Use my greeting</option></select>
+            </div>
+            <div class="field">
+              <label for="clockFace">Clock style</label>
+              <select id="clockFace" name="clockFace"><option value="digital">Digital</option><option value="compact">Compact</option><option value="split">Split time and date</option></select>
+            </div>
+            <div class="field">
+              <label for="animationSeconds">Animation duration (seconds)</label>
+              <input id="animationSeconds" name="animationSeconds" type="number" min="3" max="90" step="1" value="12" required>
+            </div>
+            <div class="field">
+              <label for="clockSeconds">Clock duration (seconds)</label>
+              <input id="clockSeconds" name="clockSeconds" type="number" min="2" max="30" step="1" value="4" required>
+            </div>
+          </div>
+          <div class="subsection">
+            <h3>GIF playback</h3>
+            <p class="subtitle">These settings apply to GIFs on the device and in the OLED preview.</p>
+            <div class="field-grid">
+              <div class="field">
+                <label for="speedPercent">GIF speed (%)</label>
+                <input id="speedPercent" name="speedPercent" type="number" min="25" max="250" step="1" value="100" required>
+              </div>
+              <div class="field">
+                <label for="clipDelaySeconds">Between GIFs (seconds)</label>
+                <input id="clipDelaySeconds" name="clipDelaySeconds" type="number" min="0" max="30" step="1" value="5" required>
+              </div>
+              <div class="field">
+                <label for="invertGif">GIF colors</label>
+                <select id="invertGif" name="invertGif"><option value="0">Normal</option><option value="1">Invert black and white</option></select>
+              </div>
+              <div class="field">
+                <label for="defaultClip">First GIF in the playlist</label>
+                <select id="defaultClip" name="defaultClip"><option value="">Library order</option></select>
+              </div>
+            </div>
+          </div>
+          <div class="subsection">
+            <h3>Touch gestures</h3>
+            <p class="subtitle">Assign a display action or a GIF to your touch sensor.</p>
+            <div class="field-grid">
+              <div class="field">
+                <label for="singleTouch">Single tap</label>
+                <select id="singleTouch" name="singleTouch"><option value="next">Next animation</option><option value="clock">Show clock</option><option value="none">None</option></select>
+              </div>
+              <div class="field">
+                <label for="doubleTouch">Double tap</label>
+                <select id="doubleTouch" name="doubleTouch"><option value="next">Next animation</option><option value="clock">Show clock</option><option value="none" selected>None</option></select>
+              </div>
+              <div class="field">
+                <label for="longTouch">Long press</label>
+                <select id="longTouch" name="longTouch"><option value="next">Next animation</option><option value="clock" selected>Show clock</option><option value="none">None</option></select>
+              </div>
+            </div>
+          </div>
+          <div class="buttons">
+            <button class="primary" type="submit" id="saveBehavior">Save playback</button>
+            <button type="button" id="resetBehavior">Reset playback options</button>
+          </div>
+          <p class="feedback" id="behaviorFeedback" role="status"></p>
+        </form>
       </section>
-      <section class="card" aria-labelledby="libraryHeading">
+      <section class="card" id="libraryPanel" aria-labelledby="libraryHeading">
         <div class="library-head">
           <h2 id="libraryHeading">Animation library</h2>
           <button type="button" id="refreshLibrary">Refresh</button>
@@ -197,23 +323,198 @@
             </form>
             <form class="startup-form" id="clipStartupForm">
               <div class="field">
-                <label for="clipIntro">After the startup greeting</label>
+                <label for="clipIntro">Startup animation</label>
                 <select id="clipIntro"><option value="">Greeting only</option></select>
               </div>
               <button type="submit" id="saveIntro">Save startup</button>
             </form>
           </div>
+          <div class="subsection" id="transferTools" hidden>
+            <div id="transferExport">
+              <h3>Prepare for ESP32-C3</h3>
+              <p class="subtitle" id="transferSelectionStatus" role="status"></p>
+              <div class="buttons">
+                <button type="button" id="selectAllForTransfer">Select all</button>
+                <button type="button" id="clearTransferSelection">Clear selection</button>
+                <button type="button" class="primary" id="downloadTransfer">Download setup</button>
+              </div>
+            </div>
+            <div id="transferImport" hidden>
+              <h3>Apply a Studio setup</h3>
+              <div class="startup-form">
+                <div class="field">
+                  <label for="transferFile">Mochi setup file</label>
+                  <input type="file" id="transferFile" accept=".mochisetup">
+                </div>
+                <button type="button" class="primary" id="applyTransfer">Apply setup</button>
+              </div>
+            </div>
+          </div>
           <ul class="clip-list" id="clipList" aria-label="Imported animations"></ul>
-          <p class="hint" id="clipListHint">Choose Imported animations in Your Mochi and save settings to play the library after startup.</p>
+          <p class="hint" id="clipListHint">Choose Imported animations in Playback and save settings to play the library after startup.</p>
         </div>
         <p class="feedback" id="libraryFeedback" role="status"></p>
         <details class="clip-sources" id="clipSources" hidden>
           <summary>View the 18 source GIFs on GitHub</summary>
           <ul id="clipSourceList"></ul>
         </details>
+        <details class="clip-sources" id="referenceCatalog">
+          <summary>Huykhong reference catalog · 71 animations</summary>
+          <p class="hint">Names from the reference controller. Links open public source leads on GitHub.</p>
+          <ul>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/gundam.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Gundam</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/angry.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Tanjiro</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/angry2.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Pretentious</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/angry3.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Purple Flame</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/aot.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Titan</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/bee.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Bee</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/cry.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Crying Smile</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/cry2.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Crying</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/cuoi_khinh_bi.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Awkward Laugh</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/chong_mat.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Rotation</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/dasai.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Spray Paint</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/dasai2.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Dasai</a></li>
+            <li title="mac_dinh">Default</li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/demon_slayer.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Nezuko</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/den_giao_thong.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Road Rage</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/den_pha.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Headlights</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/devil.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Cursed Smile</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/devil_2.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Glitch</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/devil_eyes.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">GTR Rain</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/distracted.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Distracted</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/egg.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Cookie</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/gian_du.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Angry</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/yakura.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Yakura</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/hand_some.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Banana</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/happy_2.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Laugh</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/hat_xi.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Sneeze</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/hat_xi_2.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Big Sneeze</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/hehe.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Smirk</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/intro.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Title</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/keep_it_up.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Keep it up</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/leu_leu.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Raspberry</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/love.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Love</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/love2.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Dumb Love</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/mochi.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Neon Sign</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/mochidoo.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">MECHA DOC</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/music.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Music</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/neon.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Neon</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/noname.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Pinky</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/nheo_mat.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Distracted 2</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/nhin_ben_phai.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Nhìn phải</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/nhin_ben_trai.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Nhìn trái</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/nhin_xuong.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Look down</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/police.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Police</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/pong.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Pong</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/rain.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Rain</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/sakura.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Sakura</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/samurai.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Blade</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/scared.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Accel</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/sleepy.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Sleepy</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/smile.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Smile</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/speed.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Revs</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/star.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Stars</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/sung_nuoc.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Hadouken Miss</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/sung_nuoc_2.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Hadouken Hit</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/sushi.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Sushi</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/turbo.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Turbo</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/thong_long.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Tsurikawa</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/thu_nho.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Breaking</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/up_size_down.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Upside down</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/UwU.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">UwU</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/wheels.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Equip</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/xi_khoi.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Nose Smoke</a></li>
+            <li><a href="https://github.com/Pangust-code/Mochi-Robot/blob/master/recursos/gifs/xi_lua.gif" target="_blank" rel="noopener noreferrer" title="GitHub filename match">Nose Fire</a></li>
+            <li><a href="https://github.com/rz7mong/mochi-rzmong#-gif--wav-bawaan-056" target="_blank" rel="noopener noreferrer" title="Related GitHub name">Speed 2</a></li>
+            <li title="yelling">Yelling</li>
+            <li><a href="https://github.com/rz7mong/mochi-rzmong#-gif--wav-bawaan-056" target="_blank" rel="noopener noreferrer" title="Related GitHub name">Car</a></li>
+            <li title="intro_3">Intro 3</li>
+            <li><a href="https://github.com/rz7mong/mochi-rzmong#-gif--wav-bawaan-056" target="_blank" rel="noopener noreferrer" title="Related GitHub name">LB</a></li>
+            <li><a href="https://github.com/rz7mong/mochi-rzmong#-gif--wav-bawaan-056" target="_blank" rel="noopener noreferrer" title="Related GitHub name">LB Intro</a></li>
+            <li><a href="https://github.com/rz7mong/mochi-rzmong#-gif--wav-bawaan-056" target="_blank" rel="noopener noreferrer" title="Related GitHub name">LB Star</a></li>
+            <li><a href="https://github.com/rz7mong/mochi-rzmong#-gif--wav-bawaan-056" target="_blank" rel="noopener noreferrer" title="Related GitHub name">Speed 3</a></li>
+          </ul>
+        </details>
+        <p class="hint">Included GIFs by Vida Khoshpey (Dumirror Robo). <a href="./animation-pack-LICENSE.txt">MIT license</a> · <a href="./animation-pack.mochipack" download>Download pack</a></p>
       </section>
-      <section class="card" aria-labelledby="wifiHeading">
-        <h2 id="wifiHeading">Wi-Fi setup</h2>
+      <section class="card" id="hardwarePanel" aria-labelledby="hardwareHeading">
+        <h2 id="hardwareHeading">Hardware</h2>
+        <p class="subtitle">Set the display, buzzer, and touch wiring for your ESP32-C3.</p>
+        <form id="hardwareForm">
+          <div class="field-grid">
+            <div class="field">
+              <label for="hardwareDisplay">Display driver</label>
+              <select id="hardwareDisplay" name="display">
+                <option value="ssd1306-64">SSD1306 · 128 × 64</option>
+                <option value="ssd1306-32">SSD1306 · 128 × 32</option>
+                <option value="sh1106-64">SH1106 · 128 × 64</option>
+                <option value="off">Display off</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="hardwareAddress">I²C address</label>
+              <select id="hardwareAddress" name="address"><option value="60">0x3C</option><option value="61">0x3D</option></select>
+            </div>
+            <div class="field">
+              <label for="hardwareSda">SDA GPIO</label>
+              <input id="hardwareSda" name="sda" type="number" min="0" max="21" step="1" value="8" required>
+            </div>
+            <div class="field">
+              <label for="hardwareScl">SCL GPIO</label>
+              <input id="hardwareScl" name="scl" type="number" min="0" max="21" step="1" value="9" required>
+            </div>
+            <div class="field">
+              <label for="hardwareFlip">Display orientation</label>
+              <select id="hardwareFlip" name="flip"><option value="0">Normal</option><option value="1">Rotate 180°</option></select>
+            </div>
+          </div>
+          <div class="field-grid subsection">
+            <div class="field">
+              <label for="hardwareBuzzerEnabled">Audio hardware</label>
+              <select id="hardwareBuzzerEnabled" name="buzzerEnabled"><option value="1">Passive buzzer</option><option value="0">Off</option></select>
+            </div>
+            <div class="field">
+              <label for="hardwareBuzzer">Buzzer GPIO</label>
+              <input id="hardwareBuzzer" name="buzzer" type="number" min="0" max="21" step="1" value="2" required>
+            </div>
+            <div class="field">
+              <label for="hardwareTouchEnabled">Touch sensor</label>
+              <select id="hardwareTouchEnabled" name="touchEnabled"><option value="1">Enabled</option><option value="0">Off</option></select>
+            </div>
+            <div class="field">
+              <label for="hardwareTouch">Touch GPIO</label>
+              <input id="hardwareTouch" name="touch" type="number" min="0" max="21" step="1" value="4" required>
+            </div>
+            <div class="field">
+              <label for="hardwareTouchActiveHigh">Touch signal</label>
+              <select id="hardwareTouchActiveHigh" name="touchActiveHigh"><option value="1">Active high</option><option value="0">Active low</option></select>
+            </div>
+          </div>
+          <div class="buttons">
+            <button class="primary" type="submit" id="saveHardware">Save hardware</button>
+            <button type="button" id="referenceHardware">Load supplied pin preset</button>
+            <button type="button" id="rebootHardware" hidden>Reboot Mochi</button>
+          </div>
+          <p class="feedback" id="hardwareFeedback" role="status"></p>
+        </form>
+      </section>
+      <section class="card" id="flasherPanel" aria-labelledby="flasherHeading">
+        <h2 id="flasherHeading">USB firmware installer</h2>
+        <p class="subtitle">Install Mochi Studio on a 4 MB ESP32-C3 using a USB data cable.</p>
+        <p class="hint" id="flasherWarning"><strong>Flashing replaces the firmware on your Mochi.</strong> It may erase saved settings and animations. Back up anything you want to keep before installing.</p>
+        <div class="buttons">
+          <esp-web-install-button id="flasherInstaller" manifest="./firmware/manifest.json" hidden>
+            <button class="primary" type="button" slot="activate" aria-describedby="flasherWarning">Connect USB and install</button>
+          </esp-web-install-button>
+          <button type="button" id="flasherRetry" hidden>Retry installer</button>
+          <a id="flasherHosted" href="https://5anjay-s.github.io/mochi-studio-preview/#flasherPanel" hidden>Open the hosted installer</a>
+        </div>
+        <p class="feedback" id="flasherStatus" role="status">Checking browser support…</p>
+        <p class="hint">After installation, join your Mochi’s setup Wi-Fi and open <a href="http://192.168.4.1/">192.168.4.1</a> to apply your settings and animations.</p>
+      </section>
+      <section class="card" id="connectionsPanel" aria-labelledby="wifiHeading">
+        <h2 id="wifiHeading">Connections</h2>
+        <h3 style="margin-top:17px">Wi-Fi</h3>
         <p class="subtitle" id="networkIntro">Choose a 2.4 GHz network to sync the clock.</p>
         <dl class="status-grid" id="statusGrid" hidden>
           <dt>Wi-Fi</dt><dd id="wifiState"></dd>
@@ -246,6 +547,22 @@
             <div class="buttons"><button type="submit" class="primary" id="connect">Connect Wi-Fi</button></div>
           </form>
           <p class="feedback" id="wifiFeedback" role="status"></p>
+        </div>
+        <div class="subsection" id="bleControls">
+          <h3>Bluetooth LE</h3>
+          <p class="subtitle" id="bleStatus" role="status">Checking Bluetooth…</p>
+          <div class="buttons">
+            <button type="button" class="primary" id="bleConnect" hidden>Connect Bluetooth</button>
+            <button type="button" id="bleDisconnect" hidden>Disconnect</button>
+            <button type="button" id="bleEnable" hidden>Enable Bluetooth</button>
+            <button type="button" id="bleDisable" hidden>Disable Bluetooth</button>
+          </div>
+          <div class="buttons">
+            <button type="button" id="bleNext" hidden>Next animation</button>
+            <button type="button" id="bleClock" hidden>Show clock</button>
+            <button type="button" id="bleCycle" hidden>Alternate views</button>
+            <button type="button" id="bleAnimation" hidden>Show animation</button>
+          </div>
         </div>
       </section>
     </div>
@@ -658,7 +975,17 @@
       || document.documentElement.dataset.mochiMode === 'preview';
     const settingsForm = byId('settingsForm');
     const wifiForm = byId('wifiForm');
+    const hardwareForm = byId('hardwareForm');
+    const behaviorForm = byId('behaviorForm');
     const defaults = {name:'',greeting:'How are you doing?',timezone:'UTC',view:'cycle',animation:'drift',pace:'normal',sound:'chime'};
+    const hardwareDefaults = {display:'ssd1306-64',sda:8,scl:9,address:60,flip:0,buzzerEnabled:1,buzzer:2,touchEnabled:1,touch:4,touchActiveHigh:1};
+    const behaviorDefaults = {
+      timeGreeting:1,clockFace:'digital',animationSeconds:12,clockSeconds:4,
+      speedPercent:100,clipDelaySeconds:5,invertGif:0,defaultClip:'',
+      singleTouch:'next',doubleTouch:'none',longTouch:'clock'
+    };
+    const behaviorClipFields = ['defaultClip','singleTouch','doubleTouch','longTouch'];
+    const displayDetails = {'ssd1306-64':['SSD1306','128 × 64'],'ssd1306-32':['SSD1306','128 × 32'],'sh1106-64':['SH1106','128 × 64'],off:['Display off','—']};
     const connectionLabels = {setup:'Setup mode',connecting:'Connecting',connected:'Connected',retrying:'Reconnecting',failed:'Connection failed'};
     const fields = Object.keys(defaults);
     const networkList = byId('networkList');
@@ -670,8 +997,6 @@
     const originalGifPreview = byId('originalGifPreview');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const greetingDuration = 4000;
-    const animationDuration = 12000;
-    const clockDuration = 4000;
     let liveStatus;
     let statusGeneration = 0;
     let statusInFlight = -1;
@@ -685,6 +1010,7 @@
     let lastFrame = 0;
     let lastWifiError = '';
     let displaySettings = defaults;
+    let displayBehavior = behaviorDefaults;
     let previewClock;
     const maxClips = 96;
     const maxClipBytes = 384 * 1024;
@@ -697,6 +1023,7 @@
     const clipImage = clipContext?.createImageData(128, 64);
     const clipCache = new Map();
     let lastClipPixels;
+    let lastClipInverted;
     let library = {available:false,clips:[],intro:''};
     let libraryBusy = false;
     let previewStore;
@@ -818,6 +1145,8 @@
       byId('clipList').querySelectorAll('button').forEach((button) => { button.disabled = libraryBusy; });
     }
 
+    const thumbnailUrls = new Set();
+
     function showLibrary() {
       const storage = byId('libraryStorage');
       const count = `${library.clips.length} of ${maxClips} clips`;
@@ -839,9 +1168,25 @@
       intro.replaceChildren(new Option('Greeting only', ''));
       const list = byId('clipList');
       list.replaceChildren();
+      for (const url of thumbnailUrls) URL.revokeObjectURL(url);
+      thumbnailUrls.clear();
       for (const clip of library.clips) {
         intro.add(new Option(clip.name, clip.id));
         const item = document.createElement('li');
+        const identity = document.createElement('div');
+        identity.className = 'clip-identity';
+        if (clip.hasOriginalGif && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const asset = previewRecords.clips.find(({id}) => id === clip.id)?.originalGif;
+          if (asset) {
+            const thumbnail = document.createElement('img');
+            thumbnail.className = 'clip-thumb';
+            thumbnail.alt = '';
+            thumbnail.loading = 'lazy';
+            thumbnail.src = URL.createObjectURL(asset);
+            thumbnailUrls.add(thumbnail.src);
+            identity.append(thumbnail);
+          }
+        }
         const label = document.createElement('div');
         const name = document.createElement('div');
         const details = document.createElement('div');
@@ -851,6 +1196,7 @@
         const frames = clip.frameCount === 1 ? '1 frame' : `${clip.frameCount} frames`;
         details.textContent = `${frames} · ${formatBytes(clip.size)}${clip.id === library.intro ? ' · Startup clip' : ''}`;
         label.append(name, details);
+        identity.append(label);
 
         const actions = document.createElement('div');
         actions.className = 'clip-actions';
@@ -876,10 +1222,13 @@
         remove.setAttribute('aria-label', `Delete ${clip.name}`);
         remove.addEventListener('click', () => deleteClip(clip));
         actions.append(remove);
-        item.append(label, actions);
+        if (browserPreview && typeof createTransferCheckbox === 'function') actions.prepend(createTransferCheckbox(clip));
+        item.append(identity, actions);
         list.append(item);
       }
       intro.value = library.intro || '';
+      refreshBehaviorClipChoices();
+      updateTransferSelection();
       updateLibraryControls();
     }
 
@@ -953,7 +1302,7 @@
     async function preloadClips() {
       const request = ++preloadRequest;
       const usingLibrary = displaySettings.animation === 'library';
-      const order = new Set([library.intro, ...(usingLibrary ? library.clips.map(({id}) => id) : [])]);
+      const order = new Set([library.intro, ...(usingLibrary ? orderedLibraryIds() : [])]);
       for (const id of order) {
         if (request !== preloadRequest) return;
         if (id) {
@@ -1201,7 +1550,9 @@
 
       const remaining = pack.clips.length - added - unchanged;
       if (!remaining && browserPreview) {
-        const record = {...previewRecords,installedPacks:[...installed,pack.id]};
+        const stockIntro = hosted ? document.documentElement.dataset.mochiStockIntro : '';
+        const intro = previewRecords.intro || (stockIntro && clipIds.has(stockIntro) ? stockIntro : '');
+        const record = {...previewRecords,intro,installedPacks:[...installed,pack.id]};
         try {
           await previewStore.write(record);
           previewRecords = record;
@@ -1303,6 +1654,169 @@
       displaySettings = currentSettings();
       updateSoundButton();
     }
+
+    function currentHardwareSettings() {
+      return Object.fromEntries(Object.entries(hardwareDefaults).map(([key, fallback]) => {
+        const value = hardwareForm.elements[key].value;
+        if (value === '') return [key, fallback];
+        return [key, typeof fallback === 'number' ? Number(value) : value];
+      }));
+    }
+
+    function currentBehaviorSettings() {
+      return Object.fromEntries(Object.entries(behaviorDefaults).map(([key, fallback]) => {
+        const value = behaviorForm.elements[key].value;
+        if (value === '') return [key, fallback];
+        return [key, typeof fallback === 'number' ? Number(value) : value];
+      }));
+    }
+
+    function setBehaviorValue(key, value) {
+      const field = behaviorForm.elements[key];
+      const fallback = behaviorDefaults[key];
+      field.value = String(value === '' && key !== 'defaultClip' ? fallback : value ?? fallback);
+      if (field.value || !value) return;
+      const id = key === 'defaultClip' ? value : String(value).slice(5);
+      const clipReference = key === 'defaultClip' || String(value).startsWith('clip:');
+      if (behaviorClipFields.includes(key) && clipReference && /^[a-z0-9-]{1,32}$/.test(id)) {
+        field.add(new Option('Unavailable animation', value));
+        field.value = value;
+      } else {
+        field.value = String(fallback);
+      }
+    }
+
+    function refreshBehaviorClipChoices() {
+      for (const key of behaviorClipFields) {
+        const field = behaviorForm.elements[key];
+        const selected = field.value;
+        const isDefault = key === 'defaultClip';
+        const actions = isDefault ? [['Library order','']] : [['Next animation','next'],['Show clock','clock'],['None','none']];
+        field.replaceChildren(...actions.map(([label,value]) => new Option(label,value)));
+        for (const {id,name} of library.clips) field.add(new Option(name,isDefault ? id : 'clip:' + id));
+        setBehaviorValue(key, selected || behaviorDefaults[key]);
+      }
+    }
+
+    function syncHardwarePreview() {
+      const hardware = currentHardwareSettings();
+      const [driver, resolution] = displayDetails[hardware.display] || displayDetails.off;
+      byId('previewDisplayChip').textContent = driver;
+      byId('previewResolution').textContent = resolution;
+      byId('previewDisplayBus').textContent = hardware.display === 'off'
+        ? '' : 'I²C · 0x' + hardware.address.toString(16).toUpperCase();
+      screen.style.transform = hardware.flip ? 'rotate(180deg)' : '';
+      screen.style.aspectRatio = hardware.display === 'ssd1306-32' ? '4 / 1' : '';
+      hardwareForm.elements.sda.disabled = hardware.display === 'off';
+      hardwareForm.elements.scl.disabled = hardware.display === 'off';
+      hardwareForm.elements.address.disabled = hardware.display === 'off';
+      hardwareForm.elements.flip.disabled = hardware.display === 'off';
+      hardwareForm.elements.buzzer.disabled = !hardware.buzzerEnabled;
+      hardwareForm.elements.touch.disabled = !hardware.touchEnabled;
+      hardwareForm.elements.touchActiveHigh.disabled = !hardware.touchEnabled;
+    }
+
+    function applyHardwareSettings(saved) {
+      for (const [field, fallback] of Object.entries(hardwareDefaults)) {
+        hardwareForm.elements[field].value = String(saved[field] ?? fallback);
+        if (!hardwareForm.elements[field].value) hardwareForm.elements[field].value = String(fallback);
+      }
+      syncHardwarePreview();
+    }
+
+    function syncBehaviorPreview() {
+      const values = currentBehaviorSettings();
+      displayBehavior = {
+        ...values,
+        animationSeconds:values.animationSeconds >= 3 && values.animationSeconds <= 90 ? values.animationSeconds : 12,
+        clockSeconds:values.clockSeconds >= 2 && values.clockSeconds <= 30 ? values.clockSeconds : 4,
+        speedPercent:values.speedPercent >= 25 && values.speedPercent <= 250 ? values.speedPercent : 100,
+        clipDelaySeconds:values.clipDelaySeconds >= 0 && values.clipDelaySeconds <= 30 ? values.clipDelaySeconds : 5
+      };
+    }
+
+    function applyBehaviorSettings(saved) {
+      for (const field of Object.keys(behaviorDefaults)) setBehaviorValue(field, saved[field]);
+      syncBehaviorPreview();
+    }
+
+    async function loadProfile(endpoint, key, apply, information) {
+      try {
+        if (browserPreview) apply(JSON.parse(localStorage.getItem(key) || '{}') || {});
+        else apply(await api(endpoint));
+      } catch (error) {
+        if (!browserPreview) feedback(byId(information), error.message, true);
+      }
+    }
+
+    async function saveProfile(endpoint, key, values, apply, button, information, message) {
+      if (button.disabled) return false;
+      button.disabled = true;
+      try {
+        if (browserPreview) {
+          localStorage.setItem(key, JSON.stringify(values));
+          feedback(information, 'Saved in this browser preview.');
+        } else {
+          apply(await api(endpoint, values));
+          feedback(information, message);
+        }
+        return true;
+      } catch (error) {
+        feedback(information, error.message, true);
+        return false;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    hardwareForm.addEventListener('input', syncHardwarePreview);
+    behaviorForm.addEventListener('input', (event) => {
+      syncBehaviorPreview();
+      if (event.target.name === 'defaultClip') preloadClips();
+      viewSince = Math.max(performance.now(), startupPreview?.endsAt || 0);
+    });
+    byId('resetBehavior').addEventListener('click', () => {
+      applyBehaviorSettings(behaviorDefaults);
+      viewSince = Math.max(performance.now(), startupPreview?.endsAt || 0);
+      feedback(byId('behaviorFeedback'), 'Playback defaults loaded. Save playback to keep them.');
+    });
+    byId('referenceHardware').addEventListener('click', () => {
+      applyHardwareSettings(hardwareDefaults);
+      feedback(byId('hardwareFeedback'), 'Supplied pin preset loaded. Save hardware to apply it.');
+    });
+    hardwareForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const values = currentHardwareSettings();
+      const pins = values.display === 'off' ? [] : [values.sda,values.scl];
+      if (values.buzzerEnabled) pins.push(values.buzzer);
+      if (values.touchEnabled) pins.push(values.touch);
+      if (new Set(pins).size !== pins.length) {
+        feedback(byId('hardwareFeedback'), 'Use a different GPIO for each enabled connection.', true);
+        return;
+      }
+      const saved = await saveProfile('/api/hardware', 'mochi-studio-hardware-v1', values, applyHardwareSettings,
+        byId('saveHardware'), byId('hardwareFeedback'), 'Hardware saved. Reboot Mochi to apply it.');
+      if (!browserPreview && saved) byId('rebootHardware').hidden = false;
+    });
+    byId('rebootHardware').addEventListener('click', async (event) => {
+      const button = event.currentTarget;
+      const status = byId('hardwareFeedback');
+      button.disabled = true;
+      try {
+        await api('/api/restart', {restart:1});
+        button.hidden = true;
+        feedback(status, 'Mochi is restarting. Rejoin its Wi-Fi network if needed.');
+      } catch (error) {
+        feedback(status, error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+    behaviorForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      saveProfile('/api/behavior', 'mochi-studio-behavior-v1', currentBehaviorSettings(), applyBehaviorSettings,
+        byId('saveBehavior'), byId('behaviorFeedback'), 'Playback settings saved to Mochi.');
+    });
 
     function updateSoundButton() {
       const missingAudio = !browserPreview && liveStatus?.audioReady === false;
@@ -1514,6 +2028,11 @@
     });
 
     function clockDisplay(timezone) {
+      if (!browserPreview) {
+        return liveStatus?.clock === 'synced' && liveStatus.clockTime
+          ? {time:liveStatus.clockTime,date:liveStatus.clockDate}
+          : {time:'',date:''};
+      }
       const now = new Date();
       const minute = Math.floor(now.getTime() / 60000);
       if (previewClock?.minute === minute && previewClock.timezone === timezone) return previewClock;
@@ -1530,12 +2049,12 @@
       if (screen.getAttribute('aria-label') !== description) screen.setAttribute('aria-label', description);
     }
 
-    function centeredText(text, size, y, color, maxWidth = 276) {
+    function centeredText(text, size, y, color, maxWidth = 276, x = 160) {
       canvas.fillStyle = color;
       canvas.font = `600 ${size}px ui-monospace,monospace`;
       canvas.textAlign = 'center';
       canvas.textBaseline = 'middle';
-      canvas.fillText(text, 160, y, maxWidth);
+      canvas.fillText(text, x, y, maxWidth);
     }
 
     function dot(x, y, radius, color) {
@@ -1563,18 +2082,20 @@
         }
         time -= candidate.delayMs;
       }
-      if (lastClipPixels !== frame.pixels) {
+      const inverted = displayBehavior.invertGif === 1;
+      if (lastClipPixels !== frame.pixels || lastClipInverted !== inverted) {
         const output = clipImage.data;
         for (let index = 0; index < 128 * 64; ++index) {
-          const lit = frame.pixels[index >> 3] & (1 << (index & 7));
+          const lit = Boolean(frame.pixels[index >> 3] & (1 << (index & 7))) !== inverted;
           const offset = index * 4;
-          output[offset] = lit ? 240 : 21;
-          output[offset + 1] = lit ? 219 : 17;
-          output[offset + 2] = lit ? 255 : 33;
+          output[offset] = lit ? 179 : 5;
+          output[offset + 1] = lit ? 255 : 17;
+          output[offset + 2] = lit ? 229 : 20;
           output[offset + 3] = 255;
         }
         clipContext.putImageData(clipImage, 0, 0);
         lastClipPixels = frame.pixels;
+        lastClipInverted = inverted;
       }
       canvas.imageSmoothingEnabled = false;
       canvas.drawImage(clipCanvas, 16, 12, 288, 144);
@@ -1582,14 +2103,23 @@
       return true;
     }
 
+    function orderedLibraryIds() {
+      const ids = library.clips.map(({id}) => id);
+      const first = ids.indexOf(displayBehavior.defaultClip);
+      return first > 0 ? [...ids.slice(first),...ids.slice(0, first)] : ids;
+    }
+
     function renderLibrary(elapsed) {
-      const clips = library.clips.map(({id}) => clipCache.get(id)?.clip).filter(Boolean);
-      const duration = clips.reduce((sum, clip) => sum + clip.duration, 0);
+      const clips = orderedLibraryIds().map((id) => clipCache.get(id)?.clip).filter(Boolean);
+      const rate = displayBehavior.speedPercent / 100;
+      const delay = displayBehavior.clipDelaySeconds * 1000;
+      const duration = clips.reduce((sum, clip) => sum + clip.duration / rate + delay, 0);
       if (!duration) return false;
       let offset = reducedMotion.matches ? 0 : elapsed % duration;
       for (const clip of clips) {
-        if (offset < clip.duration) return renderClip(clip, offset, 'Imported animation');
-        offset -= clip.duration;
+        const slot = clip.duration / rate + delay;
+        if (offset < slot) return renderClip(clip, Math.min(offset * rate, clip.duration - 1), 'Imported animation');
+        offset -= slot;
       }
       return false;
     }
@@ -1605,23 +2135,65 @@
       if (animation === 'ripple') {
         for (let index = 0; index < 3; index += 1) {
           const phase = (fraction + index / 3) % 1;
-          ring(x, y, 37 + phase * 36, `rgba(187,153,255,${0.48 * (1 - phase)})`);
+          ring(x, y, 37 + phase * 36, `rgba(90,249,203,${0.48 * (1 - phase)})`);
         }
       }
       if (animation === 'orbit') {
-        ring(x, y, 55, '#433257');
-        dot(x + 55 * Math.cos(motion), y + 55 * Math.sin(motion), 4, '#dec9ff');
+        ring(x, y, 55, '#204749');
+        dot(x + 55 * Math.cos(motion), y + 55 * Math.sin(motion), 4, '#b4ffe5');
       }
-      dot(x, y, 34, '#35274c');
-      ring(x, y, 34, '#8967bb');
+      dot(x, y, 34, '#142b2b');
+      ring(x, y, 34, '#448e80');
       const blink = !reducedMotion.matches && elapsed % 4100 >= 3940;
-      canvas.fillStyle = '#e4ceff';
+      canvas.fillStyle = '#affce4';
       canvas.fillRect(x - 12, y - (blink ? 1 : 7), 5, blink ? 2 : 11);
       canvas.fillRect(x + 7, y - (blink ? 1 : 7), 5, blink ? 2 : 11);
-      canvas.strokeStyle = '#b79ce6';
+      canvas.strokeStyle = '#6fd3ba';
       canvas.beginPath();
       canvas.arc(x, y + 7, 7, 0.13 * Math.PI, 0.87 * Math.PI);
       canvas.stroke();
+    }
+
+    function renderGreeting(settings) {
+      const clock = clockDisplay(settings.timezone || 'UTC');
+      const hour = Number.parseInt(clock.time, 10);
+      let hello = 'Hi';
+      if (displayBehavior.timeGreeting && Number.isFinite(hour)) {
+        if (hour < 5 || hour >= 22) hello = 'Good night';
+        else if (hour < 12) hello = 'Good morning';
+        else if (hour < 17) hello = 'Good afternoon';
+        else hello = 'Good evening';
+      }
+      if (settings.name.trim()) hello += ', ' + settings.name.trim();
+      hello += '!';
+      const line = settings.greeting.trim() || defaults.greeting;
+      setPreviewMode('Startup greeting', `${hello} ${line}`);
+      centeredText(hello, 24, 66, '#cbfff0');
+      centeredText(line, 14, 105, '#8edec8');
+    }
+
+    function renderClock(settings) {
+      const clock = clockDisplay(settings.timezone || 'UTC');
+      if (!clock.time) {
+        setPreviewMode('Clock', 'Waiting for time sync');
+        centeredText('--:--', 36, 67, '#b6f9e2');
+        centeredText('Waiting for time sync', 13, 109, '#86c5b6');
+        return;
+      }
+      setPreviewMode('Clock', `${clock.time}, ${clock.date}`);
+      if (displayBehavior.clockFace === 'compact') {
+        centeredText(clock.time, 33, 81, '#cbfff0', 140, 96);
+        centeredText(clock.date, 12, 83, '#86c5b6', 123, 235);
+      } else if (displayBehavior.clockFace === 'split') {
+        canvas.fillStyle = '#3b776d';
+        canvas.fillRect(160, 35, 1, 97);
+        centeredText(clock.time, 38, 84, '#cbfff0', 130, 82);
+        centeredText(clock.date.slice(0, 4), 19, 68, '#86c5b6', 110, 238);
+        centeredText(clock.date.slice(5), 26, 101, '#cbfff0', 110, 238);
+      } else {
+        centeredText(clock.time, 51, 69, '#cbfff0');
+        centeredText(clock.date, 14, 117, '#86c5b6');
+      }
     }
 
     function renderFrame(now) {
@@ -1629,31 +2201,30 @@
       if (!canvas || clipPreview?.url || now - lastFrame < 45) return;
       lastFrame = now;
       const settings = displaySettings;
-      canvas.fillStyle = '#151121';
+      canvas.fillStyle = '#051114';
       canvas.fillRect(0, 0, screen.width, screen.height);
-      for (let row = 0; row < 8; row += 1) {
-        for (let column = 0; column < 16; column += 1) dot(15 + column * 19, 16 + row * 19, 0.8, '#3a2b4c');
-      }
-      if (clipPreview && renderClip(clipPreview.clip, now - clipPreview.started, 'Clip preview')) return;
-      if (startupPreview && now < startupPreview.greetingEnds) {
-        const hello = settings.name.trim() ? `Hi, ${settings.name.trim()}!` : 'Hi!';
-        const greeting = settings.greeting.trim() || defaults.greeting;
-        setPreviewMode('Startup greeting', [hello,greeting].filter(Boolean).join(' '));
-        centeredText(hello, 26, greeting ? 66 : 84, '#f0dbff');
-        if (greeting) centeredText(greeting, 15, 101, '#c7abea');
+      if (hardwareForm.elements.display.value === 'off') {
+        setPreviewMode('Display off', 'Display off');
         return;
       }
-      if (startupPreview) {
-        if (startupPreview.clip && now < startupPreview.endsAt
-            && renderClip(startupPreview.clip, now - startupPreview.greetingEnds, 'Startup clip')) return;
+      for (let row = 0; row < 8; row += 1) {
+        for (let column = 0; column < 16; column += 1) dot(15 + column * 19, 16 + row * 19, 0.7, '#21403d');
+      }
+      if (clipPreview && renderClip(clipPreview.clip, (now - clipPreview.started) * displayBehavior.speedPercent / 100, 'Clip preview')) return;
+      if (startupPreview?.ready) {
+        if (startupPreview.clip && now < startupPreview.introEnds
+            && renderClip(startupPreview.clip, (now - startupPreview.started) * startupPreview.rate, 'Startup clip')) return;
+        if (now < startupPreview.endsAt) {
+          renderGreeting(settings);
+          return;
+        }
         startupPreview = undefined;
       }
+      const animationDuration = displayBehavior.animationSeconds * 1000;
+      const clockDuration = displayBehavior.clockSeconds * 1000;
       const elapsed = Math.max(0, now - viewSince);
       if (settings.view === 'clock' || (settings.view === 'cycle' && elapsed % (animationDuration + clockDuration) >= animationDuration)) {
-        const clock = clockDisplay(settings.timezone || 'UTC');
-        setPreviewMode('Clock', `${clock.time}, ${clock.date}`);
-        centeredText(clock.time, 48, 71, '#f0dbff');
-        centeredText(clock.date, 15, 116, '#c7abea');
+        renderClock(settings);
         return;
       }
       if (settings.animation === 'library') {
@@ -1665,18 +2236,24 @@
 
     byId('replay').addEventListener('click', () => {
       stopClipPreview();
-      const greetingEnds = performance.now() + greetingDuration;
-      const replay = {greetingEnds,endsAt:greetingEnds};
+      const replay = {ready:false};
       startupPreview = replay;
-      viewSince = greetingEnds;
-      if (library.intro) {
-        loadClip(library.intro).then((clip) => {
-          if (startupPreview === replay && performance.now() < replay.greetingEnds) {
-            replay.clip = clip;
-            replay.endsAt = replay.greetingEnds + clip.duration;
-            viewSince = replay.endsAt;
-          }
-        }).catch((error) => feedback(libraryFeedback, error.message, true));
+      const begin = (clip) => {
+        if (startupPreview !== replay) return;
+        replay.started = performance.now();
+        replay.clip = clip;
+        replay.rate = displayBehavior.speedPercent / 100;
+        replay.introEnds = replay.started + (clip?.duration || 0) / replay.rate;
+        replay.endsAt = replay.introEnds + greetingDuration;
+        replay.ready = true;
+        viewSince = replay.endsAt;
+      };
+      if (!library.intro) begin();
+      else {
+        loadClip(library.intro).then(begin).catch((error) => {
+          feedback(libraryFeedback, error.message, true);
+          begin();
+        });
       }
     });
 
@@ -1704,6 +2281,13 @@
     async function start() {
       viewSince = performance.now();
       requestAnimationFrame(renderFrame);
+      if (typeof initializeMochiTransfer === 'function') initializeMochiTransfer();
+      if (typeof initializeMochiBluetooth === 'function') initializeMochiBluetooth();
+      else byId('bleControls').hidden = true;
+      const profiles = Promise.all([
+        loadProfile('/api/hardware', 'mochi-studio-hardware-v1', applyHardwareSettings, 'hardwareFeedback'),
+        loadProfile('/api/behavior', 'mochi-studio-behavior-v1', applyBehaviorSettings, 'behaviorFeedback')
+      ]);
       if (browserPreview) {
         showClipSources();
         connection.textContent = 'Browser preview';
@@ -1718,6 +2302,7 @@
           // Continue with default settings if the browser cannot read saved values.
         }
         applySettings({...defaults,...saved});
+        await profiles;
         const initialSettings = displaySettings;
         await libraryAction('Loading browser animation storage…');
         const includedPack = document.documentElement.dataset.mochiPack;
@@ -1741,11 +2326,447 @@
       } finally {
         byId('saveSettings').disabled = false;
       }
-      libraryAction('Loading device animation storage…');
       readStatus();
       setInterval(readStatus, 2300);
+      await Promise.all([profiles,libraryAction('Loading device animation storage…')]);
+      byId('replay').click();
     }
 
+    const transferIdPattern = /^[a-z0-9-]{1,32}$/;
+    const maxTransferBytes = 52 * 1024 * 1024;
+    const transferExclusions = new Set();
+
+    if (browserPreview) {
+      try {
+        const saved = JSON.parse(localStorage.getItem('mochi-transfer-exclusions') || '[]');
+        if (Array.isArray(saved)) {
+          for (const id of saved) {
+            if (typeof id === 'string' && transferIdPattern.test(id)) transferExclusions.add(id);
+          }
+        }
+      } catch {
+        // A browser without persistent settings can still prepare a setup file.
+      }
+    }
+
+    function selectedTransferIds() {
+      return library.clips.map(({id}) => id).filter((id) => !transferExclusions.has(id));
+    }
+
+    function updateTransferSelection() {
+      if (!browserPreview) return;
+      const status = byId('transferSelectionStatus');
+      const count = selectedTransferIds().length;
+      if (status) status.textContent = `${count} of ${library.clips.length} GIFs selected for the ESP`;
+    }
+
+    function saveTransferSelection() {
+      try {
+        localStorage.setItem('mochi-transfer-exclusions', JSON.stringify([...transferExclusions]));
+      } catch {
+        // Keep the current tab's selection available when browser storage is disabled.
+      }
+      updateTransferSelection();
+    }
+
+    function createTransferCheckbox(clip) {
+      const label = document.createElement('label');
+      label.className = 'transfer-choice';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.dataset.transferId = clip.id;
+      checkbox.checked = !transferExclusions.has(clip.id);
+      checkbox.setAttribute('aria-label', `Include ${clip.name} in device setup`);
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) transferExclusions.delete(clip.id);
+        else transferExclusions.add(clip.id);
+        saveTransferSelection();
+      });
+      label.append(checkbox, 'Send');
+      return label;
+    }
+
+    function setAllTransferChoices(include) {
+      for (const {id} of library.clips) {
+        if (include) transferExclusions.delete(id);
+        else transferExclusions.add(id);
+      }
+      document.querySelectorAll('[data-transfer-id]').forEach((checkbox) => { checkbox.checked = include; });
+      saveTransferSelection();
+    }
+
+    function encodeTransferBytes(bytes) {
+      const sections = [];
+      for (let index = 0; index < bytes.length; index += 8192) {
+        sections.push(String.fromCharCode(...bytes.subarray(index, index + 8192)));
+      }
+      return btoa(sections.join(''));
+    }
+
+    async function createTransferBlob() {
+      const playlist = selectedTransferIds();
+      const intro = library.clips.some(({id}) => id === library.intro) ? library.intro : '';
+      const include = new Set(playlist);
+      if (intro) include.add(intro);
+      const behavior = currentBehaviorSettings();
+      const first = playlist.indexOf(behavior.defaultClip);
+      if (first > 0) playlist.unshift(...playlist.splice(first, 1));
+      if (behavior.defaultClip) include.add(behavior.defaultClip);
+      for (const action of [behavior.singleTouch, behavior.doubleTouch, behavior.longTouch]) {
+        if (action?.startsWith('clip:')) include.add(action.slice(5));
+      }
+
+      const clips = [];
+      for (const id of include) {
+        const entry = previewRecords.clips.find((clip) => clip.id === id);
+        if (!entry) throw new Error('An animation changed while preparing the setup. Please try again.');
+        const bytes = new Uint8Array(await entry.blob.arrayBuffer());
+        clips.push({id,data:encodeTransferBytes(bytes)});
+      }
+
+      const preferences = currentSettings();
+      if (playlist.length || behavior.defaultClip) preferences.animation = 'library';
+      else if (preferences.animation === 'library') preferences.animation = 'drift';
+      const profile = {
+        format:'mochi-studio-transfer-1',
+        preferences,
+        hardware:currentHardwareSettings(),
+        behavior,
+        intro,
+        playlist,
+        clips
+      };
+      return new Blob([JSON.stringify(profile)], {type:'application/json'});
+    }
+
+    async function downloadTransfer() {
+      const button = byId('downloadTransfer');
+      button.disabled = true;
+      try {
+        const file = await createTransferBlob();
+        const url = URL.createObjectURL(file);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = 'mochi-device-setup.mochisetup';
+        document.body.append(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        feedback(libraryFeedback, 'Setup downloaded. Open the ESP setup page and choose Apply setup.');
+      } catch (error) {
+        feedback(libraryFeedback, error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function readTransferFile(file) {
+      if (!file.size || file.size > maxTransferBytes) throw new Error('Choose a Mochi setup file up to 52 MiB.');
+      let transfer;
+      try { transfer = JSON.parse(await file.text()); }
+      catch { throw new Error('Choose a readable Mochi setup file.'); }
+      const object = (value) => value && typeof value === 'object' && !Array.isArray(value);
+      if (transfer?.format !== 'mochi-studio-transfer-1' || !object(transfer.preferences) || !object(transfer.hardware)
+          || !object(transfer.behavior) || typeof transfer.intro !== 'string' || !Array.isArray(transfer.playlist)
+          || !Array.isArray(transfer.clips) || transfer.clips.length > maxClips) {
+        throw new Error('This file does not contain a complete Mochi Studio setup.');
+      }
+      const ids = new Set();
+      for (const clip of transfer.clips) {
+        if (typeof clip?.id !== 'string' || !transferIdPattern.test(clip.id) || ids.has(clip.id)
+            || typeof clip.data !== 'string' || !clip.data.length || clip.data.length % 4
+            || clip.data.length > Math.ceil(maxClipBytes / 3) * 4 || /[^A-Za-z0-9+/=]/.test(clip.data)) {
+          throw new Error('The setup contains an invalid or duplicate animation.');
+        }
+        ids.add(clip.id);
+      }
+      if ((transfer.intro && !ids.has(transfer.intro)) || transfer.playlist.some((id) => !ids.has(id))
+          || new Set(transfer.playlist).size !== transfer.playlist.length) {
+        throw new Error('The setup playlist references a missing or duplicate animation.');
+      }
+      const {defaultClip, singleTouch, doubleTouch, longTouch} = transfer.behavior;
+      if ((defaultClip && !ids.has(defaultClip)) || [singleTouch, doubleTouch, longTouch].some((action) =>
+          typeof action === 'string' && action.startsWith('clip:') && !ids.has(action.slice(5)))) {
+        throw new Error('The setup references a missing default or touch animation.');
+      }
+      return transfer;
+    }
+
+    async function applyTransfer(file) {
+      const transfer = await readTransferFile(file);
+      const fields = {...transfer.preferences,...transfer.hardware,...transfer.behavior,
+        intro:transfer.intro,playlist:transfer.playlist.join(',')};
+      await api('/api/profile-check', fields);
+      const existing = new Set(library.clips.map(({id}) => id));
+      const incoming = transfer.clips.filter(({id}) => !existing.has(id));
+      if (incoming.length && !library.available) throw new Error('Animation storage is unavailable on this ESP.');
+      if (existing.size + incoming.length > maxClips) throw new Error('The ESP library does not have enough open clip slots.');
+      let convertedBytes = 0;
+      for (const clip of incoming) convertedBytes += Math.floor(clip.data.length * 3 / 4) - (clip.data.endsWith('==') ? 2 : clip.data.endsWith('=') ? 1 : 0);
+      if (incoming.length && convertedBytes > library.freeBytes) throw new Error('The selected GIFs exceed the ESP’s free animation storage.');
+
+      for (const [index, clip] of incoming.entries()) {
+        feedback(libraryFeedback, `Sending GIF ${index + 1} of ${incoming.length}…`);
+        try {
+          const bytes = Uint8Array.from(atob(clip.data), (character) => character.charCodeAt(0));
+          readMochiClip(bytes.buffer);
+          const body = new FormData();
+          body.append('clip', new Blob([bytes], {type:'application/octet-stream'}), `${clip.id}.mch`);
+          await api(`/api/animation?id=${encodeURIComponent(clip.id)}`, body, {wait:20000});
+        } catch (error) {
+          await readLibrary().catch(() => {});
+          throw new Error(`GIF ${index + 1}: ${error.message} Choose the same setup file to retry.`);
+        }
+      }
+      await api('/api/profile', fields);
+      applySettings(transfer.preferences);
+      applyHardwareSettings(transfer.hardware);
+      applyBehaviorSettings(transfer.behavior);
+      byId('transferFile').value = '';
+      return `Applied setup with ${transfer.playlist.length} selected GIF${transfer.playlist.length === 1 ? '' : 's'}. Reboot to apply hardware pins.`;
+    }
+
+    function initializeMochiTransfer() {
+      byId('transferTools').hidden = false;
+      byId(browserPreview ? 'transferExport' : 'transferImport').hidden = false;
+      byId('selectAllForTransfer')?.addEventListener('click', () => setAllTransferChoices(true));
+      byId('clearTransferSelection')?.addEventListener('click', () => setAllTransferChoices(false));
+      byId('downloadTransfer')?.addEventListener('click', downloadTransfer);
+      byId('applyTransfer')?.addEventListener('click', (event) => {
+        event.preventDefault();
+        const file = byId('transferFile').files[0];
+        if (!file) return feedback(libraryFeedback, 'Choose a Mochi setup file first.', true);
+        libraryAction('Checking the setup file…', () => applyTransfer(file));
+      });
+      updateTransferSelection();
+    }
+        function initializeMochiBluetooth() {
+          const controls = byId('bleControls');
+          const connect = byId('bleConnect');
+          const disconnect = byId('bleDisconnect');
+          const status = byId('bleStatus');
+          const enable = byId('bleEnable');
+          const disable = byId('bleDisable');
+          const playback = [
+            {button: byId('bleNext'), command: 'next'},
+            {button: byId('bleClock'), command: 'clock'},
+            {button: byId('bleCycle'), command: 'cycle'},
+            {button: byId('bleAnimation'), command: 'animation'}
+          ];
+          if (![controls, connect, disconnect, status, enable, disable, ...playback.map(({button}) => button)].every(Boolean)) return;
+
+          controls.hidden = false;
+          const hostedButtons = [connect, disconnect, ...playback.map(({button}) => button)];
+          for (const button of hostedButtons) button.hidden = !browserPreview;
+          enable.hidden = browserPreview;
+          disable.hidden = browserPreview;
+
+          if (!browserPreview) {
+            let state;
+            let pending = false;
+
+            function refreshButtons() {
+              enable.disabled = pending || !state?.available || state.enabled;
+              disable.disabled = pending || !state?.available || !state.enabled;
+            }
+
+            async function refreshDeviceBluetooth(enabled) {
+              if (pending) return;
+              pending = true;
+              refreshButtons();
+              try {
+                const changes = enabled === undefined ? undefined : new URLSearchParams({enabled: enabled ? '1' : '0'});
+                state = await api('/api/ble', changes);
+                let message = 'Bluetooth Low Energy is unavailable on this firmware.';
+                if (state.available) {
+                  const name = state.name || 'Mochi Studio';
+                  if (state.connected) message = `Bluetooth connected to ${name}.`;
+                  else if (state.enabled) message = `${name} is ready to connect from the hosted Studio.`;
+                  else message = 'Bluetooth is off. Turn it on to connect from the hosted Studio.';
+                }
+                feedback(status, message);
+              } catch (error) {
+                feedback(status, error.message || 'Could not read the device’s Bluetooth status.', true);
+              } finally {
+                pending = false;
+                refreshButtons();
+              }
+            }
+
+            enable.addEventListener('click', () => refreshDeviceBluetooth(true));
+            disable.addEventListener('click', () => refreshDeviceBluetooth(false));
+            refreshDeviceBluetooth();
+            setInterval(() => {
+              if (!document.hidden) refreshDeviceBluetooth();
+            }, 5000);
+            return;
+          }
+
+          const serviceId = 'ef86ce20-aea8-48c0-9d45-6694fd34c9e1';
+          const commandId = 'ef86ce21-aea8-48c0-9d45-6694fd34c9e1';
+          const bluetooth = globalThis.isSecureContext ? navigator.bluetooth : undefined;
+          let device;
+          let characteristic;
+          let pending = false;
+
+          function refreshButtons() {
+            const connected = Boolean(characteristic && device?.gatt?.connected);
+            connect.disabled = pending || !bluetooth || connected;
+            disconnect.disabled = pending || !connected;
+            for (const {button} of playback) button.disabled = pending || !connected;
+          }
+
+          function clearConnection() {
+            device?.removeEventListener('gattserverdisconnected', onDisconnected);
+            if (device?.gatt?.connected) device.gatt.disconnect();
+            characteristic = undefined;
+            device = undefined;
+          }
+
+          function onDisconnected() {
+            clearConnection();
+            refreshButtons();
+            feedback(status, 'Bluetooth disconnected. Connect again to control Mochi.');
+          }
+
+          connect.addEventListener('click', async () => {
+            if (connect.disabled) return;
+            pending = true;
+            refreshButtons();
+            feedback(status, 'Choose your Mochi in the Bluetooth picker.');
+            try {
+              const selected = await bluetooth.requestDevice({filters: [{services: [serviceId]}]});
+              device = selected;
+              selected.addEventListener('gattserverdisconnected', onDisconnected);
+              const server = await selected.gatt.connect();
+              const service = await server.getPrimaryService(serviceId);
+              characteristic = await service.getCharacteristic(commandId);
+              if (device !== selected || !selected.gatt.connected) throw new Error('Mochi disconnected during setup.');
+              feedback(status, `Bluetooth connected to ${selected.name || 'Mochi Studio'}.`);
+            } catch (error) {
+              clearConnection();
+              if (error.name === 'NotFoundError') {
+                feedback(status, 'No device selected. Turn on Bluetooth on Mochi and try again.');
+              } else {
+                feedback(status, error.message || 'Could not connect to Mochi over Bluetooth.', true);
+              }
+            } finally {
+              pending = false;
+              refreshButtons();
+            }
+          });
+
+          disconnect.addEventListener('click', onDisconnected);
+          for (const {button, command} of playback) {
+            button.addEventListener('click', async () => {
+              if (button.disabled) return;
+              pending = true;
+              refreshButtons();
+              try {
+                const value = new TextEncoder().encode(command);
+                if (characteristic.writeValueWithResponse) await characteristic.writeValueWithResponse(value);
+                else await characteristic.writeValue(value);
+                if (device?.gatt?.connected) feedback(status, `Playback command sent to ${device.name || 'Mochi Studio'}.`);
+              } catch (error) {
+                feedback(status, error.message || 'Could not send the Bluetooth playback command.', true);
+              } finally {
+                pending = false;
+                refreshButtons();
+              }
+            });
+          }
+
+          refreshButtons();
+          let message = 'Turn on Bluetooth on your Mochi, then select Connect Bluetooth.';
+          if (!globalThis.isSecureContext) message = 'Open the hosted HTTPS Studio to connect over Bluetooth.';
+          else if (!bluetooth) message = 'Web Bluetooth is unavailable here. Open the hosted Studio in a supported Chrome or Edge browser.';
+          feedback(status, message);
+        }
+    function initializeMochiFlasher() {
+      const panel = byId('flasherPanel');
+      if (!panel || panel.dataset.initialized) return;
+      panel.dataset.initialized = 'true';
+
+      const installer = byId('flasherInstaller');
+      const retry = byId('flasherRetry');
+      const hosted = byId('flasherHosted');
+      const status = byId('flasherStatus');
+
+      if (location.protocol === 'file:' || !globalThis.isSecureContext) {
+        hosted.hidden = false;
+        feedback(status, 'Open the hosted HTTPS Studio to install over USB.');
+        return;
+      }
+      if (!globalThis.customElements || !('serial' in navigator || 'usb' in navigator)) {
+        feedback(status, 'USB installation needs a supported browser such as desktop Chrome or Edge.');
+        return;
+      }
+
+      const moduleUrl = 'https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module';
+      const manifestUrl = new URL(installer.getAttribute('manifest'), document.baseURI);
+      let attempts = 0;
+      let pending = false;
+
+      function loadInstallButton() {
+        if (customElements.get('esp-web-install-button')) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+          const url = new URL(moduleUrl);
+          if (attempts > 1) url.searchParams.set('retry', String(attempts));
+          const script = document.createElement('script');
+          const timeout = setTimeout(finish, 12000);
+          function finish() {
+            clearTimeout(timeout);
+            script.onload = script.onerror = null;
+            script.remove();
+            if (customElements.get('esp-web-install-button')) resolve();
+            else reject(new Error('Could not load the USB installer. Check your internet connection and retry.'));
+          }
+          script.type = 'module';
+          script.src = url.href;
+          script.onload = finish;
+          script.onerror = finish;
+          document.head.append(script);
+        });
+      }
+
+      async function loadManifest() {
+        const response = await fetch(manifestUrl, {cache: 'no-store', signal: AbortSignal.timeout(12000)});
+        if (!response.ok) throw new Error('The firmware manifest is unavailable. Retry in a moment.');
+        const manifest = await response.json();
+        if (manifest?.new_install_prompt_erase !== true || manifest.builds?.length !== 1 ||
+            manifest.builds[0].chipFamily !== 'ESP32-C3' || !manifest.builds[0].parts?.length) {
+          throw new Error('The firmware manifest is missing the ESP32-C3 build or the erase choice.');
+        }
+      }
+
+      async function prepareInstaller() {
+        if (pending) return;
+        pending = true;
+        attempts += 1;
+        retry.hidden = true;
+        feedback(status, 'Loading the USB installer…');
+        try {
+          await loadManifest();
+          await loadInstallButton();
+          if (!installer.hasAttribute('install-supported')) {
+            feedback(status, 'This browser does not allow USB installation. Try desktop Chrome or Edge.');
+            return;
+          }
+          installer.hidden = false;
+          feedback(status, 'Ready. Connect your board and select its serial port.');
+        } catch (error) {
+          retry.hidden = false;
+          feedback(status, error.message || 'Could not prepare the USB installer. Try again.', true);
+        } finally {
+          pending = false;
+        }
+      }
+
+      retry.addEventListener('click', prepareInstaller);
+      prepareInstaller();
+    }
+
+    initializeMochiFlasher();
     start();
   </script>
 </body>
